@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { UploadCloud, FileText, Trash2, ArrowLeft, Search } from "lucide-react";
 import { useApp } from "../../lib/store";
-import { extractText, guessKind } from "../../lib/pdf";
 import { Link, navigate, usePath } from "../../lib/router";
 import { Confirm, Empty, Notice } from "../../components/ui";
 
@@ -32,6 +31,8 @@ export default function Documents() {
       setBusy(file.name);
       setProg({ done: 0, total: 0 });
       try {
+        // pdf.js + its worker are ~1.2 MB; load them only when a file is picked.
+        const { extractText, guessKind } = await import("../../lib/pdf");
         const pages = await extractText(file);
         const text = pages.map((p) => p.text).join("\n\n");
         if (text.trim().length < 40) throw new Error("Tidak ada teks yang bisa diekstrak. Kemungkinan PDF hasil scan — perlu OCR.");

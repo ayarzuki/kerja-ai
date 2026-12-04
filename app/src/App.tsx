@@ -173,7 +173,7 @@ export default function App() {
     const page = (() => {
       if (sub === "/") return <CaseOverview />;
       if (sub === "/c" || sub === "/c3") return <ChatPage />;
-      if (sub.startsWith("/d")) return <Documents />;
+      if (sub === "/d" || sub.startsWith("/d/")) return <Documents />;
       if (sub === "/pm") return <Understanding />;
       if (sub === "/k") return <Chronology />;
       if (sub === "/da" || sub === "/an" || sub === "/sd") return <Analysis />;
