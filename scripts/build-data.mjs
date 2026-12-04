@@ -3,20 +3,20 @@
  * Merges corpus/regulations/*.json into src/data/corpus.json with stable
  * citation ids. Run after scripts/build-corpus.py.
  */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const index = JSON.parse(readFileSync(resolve(root, "corpus/index.json"), "utf8"));
+const regDir = resolve(root, "corpus/regulations");
+const files = readdirSync(regDir).filter((f) => f.endsWith(".json")).sort();
 
 const articles = [];
 const regulations = [];
 
-for (const meta of index) {
-  const file = JSON.parse(
-    readFileSync(resolve(root, "corpus/regulations", `${meta.slug}.json`), "utf8"),
-  );
+for (const name of files) {
+  const file = JSON.parse(readFileSync(resolve(regDir, name), "utf8"));
+  const meta = file;
   regulations.push({
     slug: meta.slug,
     short: meta.short,
@@ -26,6 +26,7 @@ for (const meta of index) {
     year: meta.year,
     source: meta.source,
     status: meta.status,
+    note: meta.note || null,
     articles: file.articles.length,
   });
   for (const a of file.articles) {
@@ -45,8 +46,23 @@ for (const meta of index) {
       babTitle: a.bab_title || null,
       ayat: (a.ayat || []).map((x) => ({ no: x.no, text: x.text })),
       text,
-      citation: `${meta.short} Pasal ${a.pasal}`,
+      citation: meta.kind === "PUTUSAN" ? `${meta.short} ${a.pasal}` : `${meta.short} Pasal ${a.pasal}`,
+      target: a.target || null,
+      amendedBy: null,
+      amendment: null,
     });
+  }
+}
+
+// Mark UU 13/2003 articles that UU 6/2023 Pasal 81 amends, so the UI can warn
+// that the bundled 2003 text may no longer be the operative wording.
+const bySlugPasal = new Map(articles.map((a) => [`${a.slug}:${a.pasal}`, a]));
+for (const a of articles) {
+  if (a.slug !== "uu6-2023" || !a.target || !/^\d+$/.test(a.target)) continue;
+  const target = bySlugPasal.get(`uu13-2003:${a.target}`);
+  if (target) {
+    target.amendedBy = "UU 6/2023";
+    target.amendment = `Pasal 81 angka ${a.pasal.split(" ").pop()}`;
   }
 }
 

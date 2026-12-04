@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X, ExternalLink, Quote, AlertTriangle, Info } from "lucide-react";
 import type { Cite } from "../lib/types";
+import { articles } from "../lib/corpus";
 import { Link } from "../lib/router";
 
 export function Modal({
@@ -247,8 +248,16 @@ export function SourceDrawer({ cites, openSid, onClose }: { cites: Cite[]; openS
         )
       }
     >
-      {cite ? (
+      {cite ? (() => {
+        const art = articles.find((a) => a.citation === cite.citation);
+        return (
         <div className="stack-3">
+          {art?.amendedBy && (
+            <Notice kind="warn">
+              Pasal ini diubah oleh <strong>{art.amendedBy}</strong> ({art.amendment}). Teks di bawah adalah versi asli 2003 — periksa teks
+              perubahan sebelum dikutip.
+            </Notice>
+          )}
           <div className="row wrap">
             <span className="badge gold">{cite.reg}</span>
             {cite.pasal && <span className="badge">Pasal {cite.pasal}</span>}
@@ -262,7 +271,8 @@ export function SourceDrawer({ cites, openSid, onClose }: { cites: Cite[]; openS
             diajukan ke pengadilan.
           </p>
         </div>
-      ) : (
+        );
+      })() : (
         <p className="muted">Sumber ini tidak lagi tersedia di jawaban.</p>
       )}
     </Modal>

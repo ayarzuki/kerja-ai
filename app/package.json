@@ -8,7 +8,15 @@
     "type": "git",
     "url": "https://github.com/ayarzuki/kerja-ai.git"
   },
-  "keywords": ["hukum", "ketenagakerjaan", "phk", "pesangon", "pp35-2021", "ai", "local-first"],
+  "keywords": [
+    "hukum",
+    "ketenagakerjaan",
+    "phk",
+    "pesangon",
+    "pp35-2021",
+    "ai",
+    "local-first"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

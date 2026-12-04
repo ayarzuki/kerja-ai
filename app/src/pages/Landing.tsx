@@ -17,7 +17,7 @@ const T = {
     sub: "Kerja AI membaca dokumen perkara, mencocokkannya dengan UU Ketenagakerjaan dan PP 35/2021, lalu menjawab dengan sitasi pasal yang bisa Anda buka sendiri. Multi-agen: satu menyusun, satu memverifikasi.",
     cta: "Coba demo lokal",
     cta2: "Lihat cara kerjanya",
-    stats: [["385", "pasal dibundel"], ["3", "regulasi inti"], ["0", "biaya server"]],
+    stats: [[String(CORPUS_META.articles), "pasal dibundel"], [String(CORPUS_META.regulations), "regulasi inti"], ["0", "biaya server"]],
     featKicker: "Fitur",
     featH: "Yang benar-benar dibutuhkan sebelum bersidang.",
     feats: [
@@ -66,7 +66,7 @@ const T = {
     sub: "Kerja AI reads the case documents, matches them against Indonesian labour law and PP 35/2021, then answers with article citations you can open yourself. Multi-agent: one drafts, one verifies.",
     cta: "Try the local demo",
     cta2: "See how it works",
-    stats: [["385", "articles bundled"], ["3", "core regulations"], ["0", "server cost"]],
+    stats: [[String(CORPUS_META.articles), "articles bundled"], [String(CORPUS_META.regulations), "core regulations"], ["0", "server cost"]],
     featKicker: "Features",
     featH: "What you actually need before the hearing.",
     feats: [

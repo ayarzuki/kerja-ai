@@ -63,7 +63,7 @@ lalu diterjemahkan ulang untuk domain berbeda:
 1. **Local-first, tanpa backend.** Menghapus seluruh biaya tetap dan permukaan risiko. Trade-off:
    tidak ada kolaborasi nyata antar perangkat di v1.
 2. **BYO key.** Satu klien kompatibel OpenAI; provider dipilih di UI. Ollama = biaya token nol.
-3. **Korpus dibundel.** 385 pasal hasil parsing PDF resmi (UU 13/2003, PP 35/2021, UU 2/2004).
+3. **Korpus dibundel.** 456 pasal hasil parsing PDF resmi (UU 13/2003, PP 35/2021, UU 2/2004).
    Pencarian dan kalkulator bekerja tanpa model.
 4. **Sitasi yang bisa diverifikasi.** Penanda inline → chip → drawer → teks pasal → tautan JDIH.
 5. **Placeholder jujur.** Modul audio/voiceprint tidak berpura-pura; setiap halaman menyebut
@@ -90,7 +90,7 @@ lalu diterjemahkan ulang untuk domain berbeda:
 
 ## 7. Peta jalan
 
-1. Transkripsi audio via Whisper lokal (transformers.js / WASM) + segmen waktu.
+1. ~~Transkripsi audio via Whisper lokal~~ — selesai (transformers.js dari CDN, fp32, timestamps).
 2. Diarization + antrean verifikasi speaker manual (tanpa biometrik permanen).
 3. OCR untuk PDF scan (tesseract.js) dengan deteksi halaman kosong.
 4. Ekspor/impor perkara (zip JSON) dan ekspor daftar bukti.

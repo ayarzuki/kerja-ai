@@ -21,6 +21,7 @@ import BedahSaksi from "./pages/case/BedahSaksi";
 import Members from "./pages/case/Members";
 import CaseSettings from "./pages/case/CaseSettings";
 import Soon from "./pages/case/Soon";
+import Recordings from "./pages/case/Recordings";
 
 const SOON: Record<string, any> = {
   ps: {
@@ -41,24 +42,6 @@ const SOON: Record<string, any> = {
       { field: "catatan", type: "markdown", note: "Hasil dan tindak lanjut" },
     ],
     href: { label: "Lihat rekaman", to: "r" },
-  },
-  r: {
-    title: "Rekaman sidang",
-    eyebrow: "Audio",
-    blurb: "Transkripsi, pencarian fonetik, dan klip momen penting.",
-    planned: [
-      "Unggah audio/video sidang; transkripsi dengan Whisper lokal atau API pilihan",
-      "Penanda waktu per segmen dan pencarian frasa",
-      "Klip yang bisa diunduh untuk kutipan",
-      "Deteksi pembicara (butuh diarization)",
-    ],
-    basis: "Transkripsi bukan alat bukti resmi. Risalah sidang tetap mengacu pada berita acara pengadilan.",
-    schema: [
-      { field: "mediaId", type: "string", note: "File audio/video di IndexedDB" },
-      { field: "segments[]", type: "array", note: "start, end, speaker, text" },
-      { field: "speakerMap", type: "object", note: "Label speaker → nama/peran" },
-    ],
-    href: { label: "Lihat voiceprint", to: "su" },
   },
   su: {
     title: "Suara & voiceprint",
@@ -210,6 +193,7 @@ export default function App() {
       if (sub === "/") return <CaseOverview />;
       if (sub === "/c" || sub === "/c3") return <ChatPage />;
       if (sub === "/d" || sub.startsWith("/d/")) return <Documents />;
+      if (sub === "/r" || sub.startsWith("/r/")) return <Recordings />;
       if (sub === "/pm") return <Understanding />;
       if (sub === "/k") return <Chronology />;
       if (sub === "/da" || sub === "/an" || sub === "/sd") return <Analysis />;

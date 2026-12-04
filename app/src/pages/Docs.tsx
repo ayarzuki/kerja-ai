@@ -77,8 +77,9 @@ npm run build`}</pre>
         <div className="card pad stack-3" style={{ marginTop: 14 }}>
           <div className="row" style={{ gap: 8 }}><AlertTriangle size={16} style={{ color: "hsl(var(--warn))" }} /><h3 style={{ fontSize: 15 }}>5. Batasan v1</h3></div>
           <ul className="sm muted stack-1" style={{ paddingLeft: 18 }}>
-            <li>Belum ada transkripsi rekaman sidang, diarization, atau voiceprint — halaman terkait adalah kerangka yang jujur.</li>
+            <li>Transkripsi rekaman sidang berjalan lokal (Whisper WASM, model 150–970 MB) — belum ada diarization atau voiceprint; pembicara belum dibedakan.</li>
             <li>Ekstraksi PDF hanya teks; PDF hasil scan perlu OCR (mis. OCRmyPDF) sebelum diunggah.</li>
+            <li>Transkripsi butuh unduhan model sekali (Hugging Face) dan runtime dari jsDelivr; setelah cache, bisa offline.</li>
             <li>Penyimpanan lokal per browser; tidak ada sinkronisasi antar perangkat.</li>
             <li>Korpus {CORPUS_META.articles} pasal belum mencakup UU 6/2023 secara utuh, putusan MA, atau peraturan daerah.</li>
             <li>Jawaban model bisa salah. Verifikasi selalu.</li>

@@ -12,6 +12,9 @@ export interface Article {
   ayat: { no: string; text: string }[];
   text: string;
   citation: string;
+  target?: string | null;
+  amendedBy?: string | null;
+  amendment?: string | null;
 }
 
 export interface Regulation {
@@ -142,9 +145,9 @@ export function corpusIndex(): Index {
  * truth (the answer still quotes the article text).
  */
 const TOPIC_BOOST: { re: RegExp; ids: string[] }[] = [
-  { re: /pkwt.*(pkwtt|tetap)|demi hukum|berubah menjadi pkwtt/i, ids: ["uu13-2003:59", "uu13-2003:57"] },
+  { re: /pkwt.*(pkwtt|tetap)|demi hukum|berubah menjadi pkwtt/i, ids: ["uu6-2023:81 angka 15", "uu13-2003:59", "uu13-2003:57"] },
   { re: /perpanjangan pkwt|jangka waktu pkwt|pkwt 5 tahun/i, ids: ["pp35-2021:8"] },
-  { re: /tabel pesangon|hitung pesangon|uang pesangon|upmk/i, ids: ["pp35-2021:40"] },
+  { re: /tabel pesangon|hitung pesangon|uang pesangon|upmk/i, ids: ["pp35-2021:40", "uu6-2023:81 angka 47"] },
   { re: /surat peringatan|\bsp1\b|\bsp3\b|pelanggaran/i, ids: ["pp35-2021:52"] },
   { re: /mangkir|tidak masuk 5 hari/i, ids: ["pp35-2021:51"] },
   { re: /pensiun|usia pensiun/i, ids: ["pp35-2021:56"] },
@@ -155,7 +158,7 @@ const TOPIC_BOOST: { re: RegExp; ids: string[] }[] = [
   { re: /cuti tahunan|hak cuti/i, ids: ["uu13-2003:79"] },
   { re: /upah minimum|ump|umk/i, ids: ["uu13-2003:89", "uu13-2003:90"] },
   { re: /mediasi|bipartit|tripartit|phi/i, ids: ["uu2-2004:3", "uu2-2004:1"] },
-  { re: /phk sepihak|phk tanpa|pemutusan hubungan kerja/i, ids: ["pp35-2021:41", "uu13-2003:151"] },
+  { re: /phk sepihak|phk tanpa|pemutusan hubungan kerja/i, ids: ["pp35-2021:41", "uu13-2003:151", "uu6-2023:81 angka 40"] },
 ];
 
 export interface Hit {
@@ -202,6 +205,19 @@ export function searchCorpus(query: string, k = 6): Hit[] {
     }
     if (score > 0) {
       let boosted = false;
+      // Explicit regulation mention ("menurut UU 6/2023 …") wins over BM25.
+      const mentions = [
+        { re: /uu\s*(?:no\.?\s*)?6\s*(?:\/|tahun)\s*2023|cipta kerja|omnibus/i, slug: "uu6-2023" },
+        { re: /uu\s*(?:no\.?\s*)?13\s*(?:\/|tahun)\s*2003/i, slug: "uu13-2003" },
+        { re: /pp\s*(?:no\.?\s*)?35\s*(?:\/|tahun)\s*2021/i, slug: "pp35-2021" },
+        { re: /uu\s*(?:no\.?\s*)?2\s*(?:\/|tahun)\s*2004/i, slug: "uu2-2004" },
+      ];
+      for (const m of mentions) {
+        if (m.re.test(query) && d.a.slug === m.slug) {
+          score += 6;
+          boosted = true;
+        }
+      }
       for (const b of TOPIC_BOOST) {
         if (b.re.test(query) && b.ids.includes(d.a.id)) {
           score += 8;

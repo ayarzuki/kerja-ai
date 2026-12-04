@@ -173,11 +173,38 @@ export interface Source {
 
 export function gatherSources(question: string, docs: Doc[], topK: number): Source[] {
   const out: Source[] = [];
-  searchCorpus(question, topK).forEach((h, i) => {
+  // Multi-query retrieval: a compound question ("PKWT berubah? apa dasar
+  // pesangonnya?") needs sources for each clause, not just the dominant one.
+  const clauses = question
+    .split(/[.?!;\n]+|\s+dan\s+/i)
+    .map((x) => x.trim())
+    .filter((x) => x.split(/\s+/).length >= 3)
+    .slice(0, 3);
+  const queries = [question, ...clauses];
+  const per = Math.max(2, Math.ceil(topK / Math.min(2, queries.length)));
+  const seen = new Set<string>();
+  const perQuery = queries.map((q) => searchCorpus(q, per));
+  const merged: { article: any; score: number }[] = [];
+  // Round-robin so every clause contributes; concatenating would let the first
+  // clause fill the budget and silently drop the second question.
+  for (let round = 0; round < per; round++) {
+    for (const hits of perQuery) {
+      const h = hits[round];
+      if (!h || seen.has(h.article.id)) continue;
+      seen.add(h.article.id);
+      merged.push(h);
+      if (merged.length >= topK) break;
+    }
+    if (merged.length >= topK) break;
+  }
+  merged.forEach((h, i) => {
     out.push({
       sid: `S${i + 1}`,
       citation: h.article.citation,
-      text: excerpt(h.article.text, 1800),
+      text:
+        (h.article.amendedBy
+          ? `CATATAN: teks di bawah adalah versi asli 2003; pasal ini diubah oleh ${h.article.amendedBy} ${h.article.amendment}. Utamakan teks perubahan.\n`
+          : "") + excerpt(h.article.text, 1800),
       articleId: h.article.id,
       kind: "regulasi",
     });
@@ -222,6 +249,7 @@ Aturan keras:
 4. Bedakan dengan tegas: (a) bunyi norma, (b) penerapan pada fakta, (c) hal yang belum diketahui.
 5. Bahasa Indonesia formal, ringkas, terstruktur markdown. Sebutkan risiko dan langkah praktis bila relevan.
 6. Jangan memberi nasihat hukum final; akhiri dengan satu baris bahwa keputusan tetap di tangan pengguna.
+7. UU 6/2023 Pasal 81 MENGUBAH UU 13/2003. Jika sumber diberi catatan "diubah oleh UU 6/2023", jangan menyajikan teks 2003 sebagai norma yang berlaku: sebutkan pasal perubahan (UU 6/2023 Pasal 81 angka …) dan, bila teksnya ada di sumber, gunakan teks baru.
 Keluarkan JSON valid saja: {"jawaban":"...markdown dengan [S1]...","dipakai":["S1"],"celah":"..."}`;
 
 const SYSTEM_VERIFIKATOR = `Anda verifikator sitasi. Tugas: periksa jawaban terhadap SUMBER, hapus klaim yang tidak didukung.
@@ -313,7 +341,9 @@ export async function ask(
         content: `SUMBER:\n\n${sourcesBlock(sources)}\n\n${context}\n\nPERTANYAAN: ${question}`,
       },
     ],
-    { json: true, signal: hooks.signal, onToken: hooks.onToken, maxTokens: 2200 },
+    // JSON-mode responses are parsed, not shown: streaming them would paint raw
+    // `{"jawaban":` into the chat. The stage indicator covers the wait instead.
+    { json: true, signal: hooks.signal, maxTokens: 3200 },
   );
 
   let parsed = parseJson(draft.text);
@@ -332,7 +362,7 @@ export async function ask(
             content: `SUMBER:\n\n${sourcesBlock(sources)}\n\nJAWABAN YANG DIPERIKSA:\n${answer}`,
           },
         ],
-        { json: true, signal: hooks.signal, maxTokens: 2200 },
+        { json: true, signal: hooks.signal, maxTokens: 3200 },
       );
       const v = parseJson(verify.text);
       if (v?.jawaban) {

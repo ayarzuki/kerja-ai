@@ -27,7 +27,7 @@ Served `app/dist` on `127.0.0.1:4173`, navigated with the hash router.
 | Sidebar (case workspace) | 14+ items: Ringkasan, Percakapan, Dokumen, Pemahaman, Kronologi, Analisis, Pencarian, Sidang, Rekaman, Suara & voiceprint, Bedah saksi, Saksi meringankan, Berita acara, Bukti |
 | Chat retrieval | 2 messages; answer produced; **9 citation chips** (6 pasal + 3 dokumen) |
 | Pesangon default | reason efisiensi-cegah → UP 2× upah; changing to pensiun → **Rp21.131.250** (UP 1,75× + 15%) |
-| Korpus | 385 pasal indexed; search "pesangon" returns results; result count 40 |
+| Korpus | 456 pasal indexed; search "pesangon" returns results; result count 40 |
 | Dokumen | demo PDF listed, reader shows page 1 text |
 | Pemahaman | 5 layers render |
 | Placeholder (Sidang) | "kerangka v1" badge + honest status note |
@@ -83,3 +83,49 @@ any key:
   and tested on a text-layer PDF only). Scanned PDFs need OCR and are labelled as such.
 - Mobile layout in a physical device (responsive CSS added; verified only by viewport logic).
 - Audio/voiceprint modules: intentionally not implemented (honest placeholders).
+
+
+## 7. Tahap (a) — real model provider
+
+Tested against a real OpenAI-compatible provider (DeepSeek v4.1 Flash via TheHive) using a
+local key-injecting proxy (`scripts/real-proxy.mjs`); the key never entered the browser or the repo.
+
+- Chat: badge **TERVERIFIKASI**, stages `retrieval → draf → verifikasi`, real token usage.
+- Answer to a PKWT question cited UU 13/2003 Pasal 59 and 57 and explicitly refused to invent
+  the "tetap bekerja = PKWTT" rule when it was not in the supplied sources.
+- Amendment-aware run ("Menurut UU 6/2023, apa aturan pesangon?") cited
+  **UU 6/2023 Pasal 81 angka 47** (Pasal 156) and **angka 48** (Pasal 157) and stated the 2003
+  text is no longer the operative wording for those articles.
+- Bug found and fixed: JSON-mode drafts were streamed token-by-token, painting raw
+  `{"jawaban":` into the chat. Draft/verifier calls are now non-streaming; the stage
+  indicator covers the wait.
+
+## 8. Tahap (b) — UU 6/2023 + putusan
+
+- `scripts/build-uu6.py` parses the Kemnaker excerpt (82 pages): **71/71** amendment items of
+  Pasal 81, 63 with a target article. OCR quirks handled: `L7` → 17, `Pasa1` → Pasal,
+  `(21` → `(2)`, item markers without a dot.
+- 57 UU 13/2003 articles are flagged `amendedBy: UU 6/2023` with the amending item, shown as a
+  warning in the source drawer and injected into the model's source context.
+- 3 PHI verdicts added as **anonymized amar briefs** (Palu 4/2024, Palu 8/2024, Semarang 56/2024),
+  no names/addresses, with links to the official PDFs. Full verdict text is deliberately not
+  republished.
+- Corpus now 459 sources / 5 regulations; `npm run build` clean.
+
+## 9. Tahap (c) — local audio transcription
+
+Whisper runs in a module worker, transformers.js loaded from jsDelivr (the ONNX wasm is
+14–27 MB, above Cloudflare Pages' 25 MiB per-file limit; dist stays 2.6 MB).
+
+| Test | Result |
+|---|---|
+| English clip (espeak, 7.3 s) | `The defendant attended the meeting on March 14th.` / `The court ordered the company to pay Samarins to the worker.` with timestamps **00:00–00:03** and **00:03–00:07** |
+| Indonesian clip (17.9 s) | Recognisable but noisy with Tiny: "pada hari selasa tanggal dua puruh Augustus…" — Tiny is labelled as low accuracy |
+| Segment → document | Transcript saved as a Doc with one page per segment; searchable in Pencarian and citable by chat |
+| SRT export | Generated from stored segments |
+
+Two real defects found by testing, both fixed:
+1. **q8 decoder loops.** With `dtype: "q8"` Whisper repeated one sentence dozens of times and
+   emitted zero timestamps. Switching to `dtype: "fp32"` fixed both accuracy and timestamps.
+2. **Duration was 0.** `audio.length` was read after transferring the buffer to the worker
+   (detached). Length is now captured before `postMessage`.

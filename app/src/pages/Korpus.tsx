@@ -52,7 +52,7 @@ export default function Korpus() {
           <div className="grid-3" style={{ marginBottom: 16 }}>
             {regulations.map((r) => (
               <button key={r.slug} className="card pad hover" style={{ textAlign: "left" }} onClick={() => setReg(r.slug)}>
-                <div className="spread"><span className="badge gold">{r.kind} {r.number}/{r.year}</span><Scale size={13} className="dim" /></div>
+                <div className="spread"><span className="badge gold">{r.kind === "PUTUSAN" ? "PUTUSAN" : `${r.kind} ${r.number}/${r.year}`}</span><Scale size={13} className="dim" /></div>
                 <div style={{ fontSize: 13, fontWeight: 600, marginTop: 7 }}>{r.title}</div>
                 <div className="xs dim" style={{ marginTop: 4 }}>{r.articles} pasal · sumber resmi</div>
               </button>
@@ -71,8 +71,9 @@ export default function Korpus() {
                 <div>
                   <div className="row" style={{ gap: 7 }}>
                     <span className="badge gold">{a.reg}</span>
-                    <span style={{ fontWeight: 600, fontSize: 13 }}>Pasal {a.pasal}</span>
+                    <span style={{ fontWeight: 600, fontSize: 13 }}>{a.kind === "PUTUSAN" ? `No. ${a.pasal}` : `Pasal ${a.pasal}`}</span>
                     {a.babTitle && <span className="xs dim">Bab {a.bab} — {a.babTitle}</span>}
+                    {a.amendedBy && <span className="badge warn">diubah {a.amendedBy}</span>}
                   </div>
                   <p className="sm muted" style={{ marginTop: 5, maxWidth: "90ch", display: openId === a.id ? "none" : "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
                     {a.text.replace(/\s+/g, " ")}
@@ -97,7 +98,7 @@ export default function Korpus() {
           <div className="card pad" style={{ marginTop: 16 }}>
             <div className="row" style={{ gap: 7, marginBottom: 4 }}><Filter size={13} className="dim" /><span className="eyebrow">Cakupan korpus</span></div>
             <p className="xs muted">
-              {regulations.map((r) => `${r.short} (${r.articles} pasal)`).join(" · ")}. Teks berasal dari salinan resmi JDIH Kemnaker/BPK dan diproses otomatis;
+              {regulations.map((r) => `${r.short} (${r.articles} pasal${r.status === "partial" ? ", sebagian" : ""})`).join(" · ")}. Teks berasal dari salinan resmi JDIH Kemnaker/BPK dan diproses otomatis;
               beberapa artefak OCR mungkin tersisa. Selalu bandingkan dengan salinan resmi sebelum diajukan.
             </p>
           </div>

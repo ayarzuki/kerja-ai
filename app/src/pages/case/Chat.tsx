@@ -182,15 +182,12 @@ export default function ChatPage() {
   );
 }
 
-function shortCite(c: Cite): string {
-  const m = c.citation.match(/Pasal\s+\d+[A-Z]?/i);
-  return m ? m[0] : c.citation;
-}
-
 function Message({ m, onCite }: { m: ChatMsg; onCite: (sid: string) => void }) {
+  // Inline markers become compact numbers; the full citation lives in the
+  // numbered source list under the answer.
   const label = (sid: string) => {
-    const c = m.citations.find((x) => x.id === sid);
-    return c ? shortCite(c) : sid;
+    const i = m.citations.findIndex((x) => x.id === sid);
+    return i >= 0 ? String(i + 1) : sid;
   };
   if (m.role === "user")
     return (
@@ -211,9 +208,9 @@ function Message({ m, onCite }: { m: ChatMsg; onCite: (sid: string) => void }) {
         <Markdown text={m.content} onCite={onCite} citeLabel={label} />
         {m.citations.length > 0 && (
           <div className="msg-src">
-            {m.citations.map((c) => (
+            {m.citations.map((c, i) => (
               <button key={c.id} className="cite" onClick={() => onCite(c.id)} title={c.quote}>
-                <Quote size={10} /> {c.citation}
+                <Quote size={10} /> {i + 1}. {c.citation}
               </button>
             ))}
           </div>
