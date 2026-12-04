@@ -132,6 +132,42 @@ const SOON: Record<string, any> = {
     ],
     href: { label: "Celah bukti", to: "da" },
   },
+  pt: {
+    title: "Petunjuk & checklist",
+    eyebrow: "Kesiapan",
+    blurb: "Daftar periksa berkas dan langkah sebelum sidang berikutnya.",
+    planned: [
+      "Checklist per tahap: pra-litigasi, gugatan, jawaban, pembuktian, putusan",
+      "Penanda dokumen wajib yang belum ada",
+      "Tenggat dan penanggung jawab",
+      "Ekspor checklist ke PDF",
+    ],
+    basis: "Alur acara PHI mengikuti UU 2/2004 dan HIR/RBG; checklist adalah alat kerja internal, bukan dokumen pengadilan.",
+    schema: [
+      { field: "tahap", type: "enum", note: "pra | gugatan | jawaban | bukti | putusan" },
+      { field: "item", type: "string", note: "Syarat/dokumen" },
+      { field: "status", type: "enum", note: "belum | proses | selesai" },
+    ],
+    href: { label: "Buka kronologi", to: "k" },
+  },
+  kd: {
+    title: "Koreksi data",
+    eyebrow: "Kualitas data",
+    blurb: "Perbaiki hasil ekstraksi dokumen sebelum dipakai sebagai dasar analisis.",
+    planned: [
+      "Antrean halaman dengan keyakinan ekstraksi rendah",
+      "Koreksi nama, tanggal, dan angka langsung di teks",
+      "Riwayat perubahan per halaman",
+      "Sinkron ulang fakta setelah koreksi",
+    ],
+    basis: "Sampah masuk, sampah keluar: analisis hukum hanya sebaik teks yang dikoreksi.",
+    schema: [
+      { field: "pageId", type: "string", note: "Dokumen + nomor halaman" },
+      { field: "original / corrected", type: "text", note: "Teks sebelum/sesudah" },
+      { field: "confidence", type: "number", note: "Skor ekstraksi 0–1" },
+    ],
+    href: { label: "Buka dokumen", to: "d" },
+  },
   t: {
     title: "BAP",
     eyebrow: "Keterangan",
@@ -179,12 +215,12 @@ export default function App() {
       if (sub === "/da" || sub === "/an" || sub === "/sd") return <Analysis />;
       if (sub === "/pc") return <SearchPage />;
       if (sub === "/pesangon") return <Pesangon />;
-      if (sub === "/dw" || sub === "/kd") return <Drafts />;
+      if (sub === "/dw") return <Drafts />;
       if (sub === "/ar") return <Arguments />;
       if (sub.startsWith("/bs")) return <BedahSaksi />;
       if (sub === "/a") return <Members />;
       if (sub === "/ph") return <CaseSettings />;
-      const key = sub.replace("/", "");
+      const key = sub.split("/")[1] || "";
       const spec = SOON[key];
       if (spec) return <Soon {...spec} />;
       return <NotFound />;

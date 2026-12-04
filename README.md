@@ -1,5 +1,7 @@
 # Kerja AI
 
+**Demo:** https://kerja-ai.pages.dev · **Repo:** https://github.com/ayarzuki/kerja-ai · **Lisensi:** MIT
+
 Asisten berkas dan analisis hukum **ketenagakerjaan Indonesia** — open source, local-first, tanpa server.
 
 Kerja AI membaca dokumen perkara (PKWT, surat PHK, SP, BAP, slip upah), mencocokkannya dengan
