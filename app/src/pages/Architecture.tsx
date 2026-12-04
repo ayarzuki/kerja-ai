@@ -22,7 +22,7 @@ export default function Architecture() {
             {[
               { icon: Database, t: "Dokumen", d: "PDF dipilih pengguna", s: "Browser" },
               { icon: Cpu, t: "Ekstraksi", d: "pdf.js → teks per halaman", s: "Browser" },
-              { icon: Network, t: "Retrieval", d: "BM25 atas 385 pasal + dokumen", s: "Browser" },
+              { icon: Network, t: "Retrieval", d: `BM25 atas ${CORPUS_META.articles} sumber + dokumen`, s: "Browser" },
               { icon: Wallet, t: "Model", d: "Hanya kutipan sumber dikirim", s: "Provider Anda" },
             ].map((x, i) => {
               const I = x.icon;
