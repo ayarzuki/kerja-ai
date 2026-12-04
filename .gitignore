@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.DS_Store
+*.log
+.wrangler/
+.dev.vars
+.vite/
+coverage/
+
+# credential scratch
+.session/
+*token*.txt
+chrome-profile*/
+
+# raw captures that may contain personal data
+corpus/raw/*.pdf.tmp

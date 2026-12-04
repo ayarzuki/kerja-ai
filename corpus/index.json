@@ -1,0 +1,38 @@
+[
+ {
+  "slug": "pp35-2021",
+  "kind": "PP",
+  "number": "35",
+  "year": 2021,
+  "title": "Perjanjian Kerja Waktu Tertentu, Alih Daya, Waktu Kerja dan Waktu Istirahat, dan Pemutusan Hubungan Kerja",
+  "short": "PP 35/2021",
+  "source": "https://jdih.kemnaker.go.id/asset/data_puu/PP352021.pdf",
+  "status": "full",
+  "articles": 66,
+  "chars": 52494
+ },
+ {
+  "slug": "uu13-2003",
+  "kind": "UU",
+  "number": "13",
+  "year": 2003,
+  "title": "Ketenagakerjaan",
+  "short": "UU 13/2003",
+  "source": "https://luk.staff.ugm.ac.id/atur/tk/UU13-2003Ketenagakerjaan.pdf",
+  "status": "full",
+  "articles": 193,
+  "chars": 116797
+ },
+ {
+  "slug": "uu2-2004",
+  "kind": "UU",
+  "number": "2",
+  "year": 2004,
+  "title": "Penyelesaian Perselisihan Hubungan Industrial",
+  "short": "UU 2/2004",
+  "source": "https://jdih.kemnaker.go.id/asset/data_puue/UU_NO_2_TH_2004.pdf",
+  "status": "full",
+  "articles": 126,
+  "chars": 70476
+ }
+]

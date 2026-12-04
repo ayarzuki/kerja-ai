@@ -1,0 +1,37 @@
+{
+  "name": "kerja-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Asisten berkas dan analisis hukum ketenagakerjaan Indonesia — local-first, BYO API key, open source (MIT).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ayarzuki/kerja-ai.git"
+  },
+  "keywords": ["hukum", "ketenagakerjaan", "phk", "pesangon", "pp35-2021", "ai", "local-first"],
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "corpus": "cd .. && python3 scripts/build-corpus.py && node scripts/build-data.mjs",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name kerja-ai"
+  },
+  "dependencies": {
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.87.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}

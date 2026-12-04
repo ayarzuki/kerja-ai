@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("kerja-ai/v1/state");
+          var s = raw ? JSON.parse(raw) : null;
+          var theme = s && s.settings && s.settings.theme;
+          var lang = s && s.settings && s.settings.lang;
+          document.documentElement.className = theme === "light" ? "light" : "dark";
+          document.documentElement.lang = lang === "en" ? "en" : "id";
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#123524" />
+    <title>Kerja AI — asisten berkas & analisis hukum ketenagakerjaan</title>
+    <meta name="description" content="Kerja AI membaca berkas perkara ketenagakerjaan, mencocokkannya dengan UU Ketenagakerjaan dan PP 35/2021, lalu menjawab dengan sitasi pasal yang bisa Anda buka sendiri. Open source, local-first, BYO API key." />
+    <meta property="og:title" content="Kerja AI — berkas kerja, dipahami bukan sekadar dibaca" />
+    <meta property="og:description" content="Analisis hukum ketenagakerjaan bersitasi, kalkulator pesangon PP 35/2021, dan draf surat. Data tetap di browser Anda." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

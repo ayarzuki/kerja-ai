@@ -1,0 +1,101 @@
+export type Lang = "id" | "en";
+
+export type CaseStatus = "draft" | "aktif" | "sidang" | "selesai";
+export type CaseRole = "pekerja" | "pengusaha" | "hr" | "advokat";
+
+export interface Case {
+  id: string;
+  title: string;
+  number: string;
+  forum: "phi" | "bipartit" | "mediasi" | "internal";
+  role: CaseRole;
+  company: string;
+  worker: string;
+  position: string;
+  status: CaseStatus;
+  summary: string;
+  createdAt: number;
+  updatedAt: number;
+  archived?: boolean;
+}
+
+export interface DocPage {
+  n: number;
+  text: string;
+}
+
+export interface Doc {
+  id: string;
+  caseId: string;
+  name: string;
+  kind: string;
+  size: number;
+  pages: DocPage[];
+  text: string;
+  createdAt: number;
+}
+
+export interface Cite {
+  id: string;
+  citation: string;
+  reg: string;
+  pasal: string;
+  quote: string;
+}
+
+export interface ChatMsg {
+  id: string;
+  caseId: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: Cite[];
+  createdAt: number;
+  meta?: {
+    model?: string;
+    stages?: string[];
+    dropped?: number;
+    mode?: "ai" | "retrieval";
+    tokens?: number;
+  };
+}
+
+export interface TimelineEvent {
+  id: string;
+  caseId: string;
+  date: string;
+  title: string;
+  detail: string;
+  source: string;
+  weight: "kunci" | "pendukung" | "latar";
+}
+
+export interface Draft {
+  id: string;
+  caseId: string;
+  kind: string;
+  title: string;
+  body: string;
+  createdAt: number;
+}
+
+export interface Settings {
+  theme: "light" | "dark";
+  lang: Lang;
+  provider: string;
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+  temperature: number;
+  verify: boolean;
+  topK: number;
+}
+
+export interface ProviderPreset {
+  id: string;
+  label: string;
+  baseUrl: string;
+  models: string[];
+  keyUrl?: string;
+  note?: string;
+  free?: boolean;
+}
