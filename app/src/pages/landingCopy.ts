@@ -12,16 +12,15 @@ const N = CORPUS_META.articles;
 
 export const COPY = {
   id: {
-    nav: ["Bayangkan", "Fitur", "Pasca-PHK", "Cara kerja", "FAQ"],
+    nav: ["Bayangkan", "Fitur", "Pasca-PHK", "Harga", "FAQ"],
     open: "Buka aplikasi",
-    eyebrow: "Asisten hukum ketenagakerjaan · gratis & open source",
-    slot: [[`${N} pasal`, "siap dikutip"], ["7 hari kerja", "untuk menolak PHK"], ["6 bulan", "batas klaim JKP"], ["Rp0", "biaya langganan"]],
+    eyebrow: "Gratis · open source · data tetap di perangkat Anda",
+    trust: [`${N} pasal siap dikutip`, "Tanpa akun", "Tanpa biaya langganan"],
+    quick: { title: "Cek hak cepat", sub: "Geser angkanya. Hasilnya langsung dihitung di perangkat Anda.", wage: "Upah per bulan", tenure: "Masa kerja", years: "tahun", reason: "Alasan PHK", pes: "Pesangon + UPMK", jkp: "JKP per bulan", jkpNote: "× 6 bulan", more: "Lihat rincian & tenggat lengkap", reasons: [["efisiensi-cegah", "Efisiensi"], ["tutup-rugi", "Perusahaan tutup karena rugi"], ["pelanggaran-sp", "Pelanggaran setelah SP3"]] },
     h1: "Temukan pasal yang menguatkan posisi Anda — sebelum tenggatnya lewat.",
     lede: `Unggah berkasnya malam ini. Kerja AI membaca setiap halaman, mencocokkannya dengan ${N} pasal UU Ketenagakerjaan, UU Cipta Kerja, dan PP 35/2021, lalu menjawab pertanyaan Anda dengan sitasi yang bisa Anda buka satu per satu. Besok pagi, Anda masuk ruang mediasi dengan pasal di tangan, bukan dugaan.`,
     cta: "Lihat apa yang bisa dikerjakan",
     cta2: "Coba sekarang, gratis",
-    inbox: "Berkas masuk",
-
     imgK: "Bayangkan ini…",
     imgH: "Tiga situasi yang mungkin pernah Anda alami.",
     imgs: [
@@ -31,32 +30,28 @@ export const COPY = {
     ] as [string, string, string][],
 
     featK: "Fitur",
-    featH: "Delapan alat, satu tujuan: hak yang bisa dibuktikan.",
-    featSub: "Setiap alat lahir dari pertanyaan yang muncul berulang kali dalam perkara ketenagakerjaan. Klik salah satu untuk melihat contohnya.",
-    chapters: [
-      ["Baca semua berkas", "Unggah PKWT, surat PHK, SP, atau slip gaji. Teks diekstrak di browser, halaman per halaman, sehingga setiap jawaban bisa ditelusuri balik ke sumbernya.", ["PKWT_2022.pdf · 6 hal.", "Surat_PHK.pdf · 2 hal.", "Slip_Gaji_Mei.pdf · 1 hal.", "✓ 9 halaman siap dianalisis"]],
-      ["Susun faktanya", "Siapa melakukan apa, kapan, dan menurut dokumen mana. Berkas diurai berlapis sampai menjadi fakta yang bisa Anda pakai.", ["Fakta — surat PHK diterima 3 Nov", "Fakta — tidak ada surat pemberitahuan", "Sumber — Surat_PHK.pdf hal. 1"]],
-      ["Tanyakan apa saja", "Ajukan pertanyaan dengan bahasa sehari-hari. Satu agen menyusun jawaban, agen kedua memeriksanya terhadap dokumen dan pasal.", ["› Apakah PKWT ini sah?", "Disusun · diperiksa · dirapikan", "✓ 2 sitasi terverifikasi"]],
-      ["Buka pasal aslinya", "Setiap kalimat punya chip sitasi. Klik, dan teks pasalnya terbuka utuh. Bukan ringkasan, bukan parafrase.", ["[S1] PP 35/2021 Pasal 8", "[S2] UU 13/2003 Pasal 59 ayat (7)", "[S3] Putusan PHI · 2023"]],
-      ["Hitung pesangon", "UP, UPMK, penggantian hak, dan uang pisah, disesuaikan dengan alasan PHK. Setiap angka menyebut pasal dasarnya.", ["UP   5 bln × 1,0  Rp28.000.000", "UPMK 2 bln       Rp11.200.000", "Total            Rp39.200.000"]],
-      ["Navigator pasca-PHK", "JKP 60% upah selama 6 bulan, pencairan JHT, pajak pesangon, BPJS Kesehatan, dan berapa lama tabungan Anda bertahan.", ["JKP    Rp3.000.000 / bln", "JHT    cair 1 bln setelah PHK", "Batas klaim JKP · 182 hari lagi"]],
-      ["Draf surat", "Surat penolakan PHK, undangan bipartit, somasi, sampai gugatan PHI. Templat yang rapi, dibantu model, tetap Anda yang memutuskan.", ["Surat penolakan PHK", "Undangan perundingan bipartit", "Gugatan PHI — draf 1"]],
-      ["Siapkan saksi", "Dari keterangan tertulis, Kerja AI memilah mana yang menguatkan, mana yang bisa dimanfaatkan, dan mana yang sebaiknya tidak dibuka.", ["● Menguatkan posisi", "● Celah keterangan lawan", "● Sebaiknya tidak ditanyakan"]],
-    ] as [string, string, string[]][],
+    featH: "Semua yang dibutuhkan, dari surat PHK sampai putusan.",
+    featSub: "Setiap alat lahir dari pertanyaan yang muncul berulang kali dalam perkara ketenagakerjaan.",
+    feats: [
+      ["Tanya AI, dengan sumber", "Ajukan pertanyaan dengan bahasa sehari-hari. Setiap kalimat jawaban menunjuk pasal atau halaman dokumen yang bisa Anda buka."],
+      ["Baca semua berkas", "PKWT, surat PHK, SP, slip gaji. Teks diekstrak di browser, halaman per halaman."],
+      ["Kalkulator pesangon", "UP, UPMK, penggantian hak, dan uang pisah sesuai alasan PHK, lengkap dengan pasalnya."],
+      ["Navigator pasca-PHK", "JKP, JHT, pajak pesangon, BPJS Kesehatan, dan semua tenggatnya di satu layar."],
+      ["Draf surat", "Surat penolakan PHK, undangan bipartit, somasi, sampai gugatan PHI."],
+      ["Bipartit → mediasi → PHI", "Setiap tahap penyelesaian punya catatan, tenggat, dan dokumen yang harus disiapkan."],
+    ] as [string, string][],
 
-    lyK: "Tapi apa bedanya dengan chatbot biasa?",
-    lyH: "Chatbot menebak. Kerja AI membaca dulu, baru menjawab.",
-    lySub: "Chatbot umum menjawab dari ingatannya, dan ingatan itu bisa salah. Kerja AI mengurai berkas Anda lapis demi lapis, dari halaman mentah sampai kesimpulan, dan setiap fakta menyimpan jejak ke halaman tempat ia ditemukan.",
-    layers: [["5", "Kesimpulan"], ["4", "Fakta"], ["3", "Pengetahuan"], ["2", "Teks"], ["1", "Berkas"]],
-
-    askK: "Satu aturan yang tidak kami tawar",
-    askH: "Tanpa sumber, tanpa jawaban.",
-    askSub: "Agen pertama menulis. Agen kedua bertanya untuk setiap kalimat: mana buktinya? Kalimat yang tidak bisa menunjuk pasal atau halaman dokumen dihapus sebelum sampai ke Anda.",
+    ansK: "Tapi apa bedanya dengan chatbot biasa?",
+    ansH: "Tanpa sumber, tanpa jawaban.",
+    ansSub: "Chatbot umum menjawab dari ingatannya, dan ingatan itu bisa salah. Kerja AI membaca berkas Anda dulu, lalu memeriksa ulang setiap kalimat sebelum sampai ke Anda.",
+    ansSteps: [
+      ["Baca", "Dokumen perkara diurai per halaman, jadi setiap fakta tahu asal halamannya."],
+      ["Cocokkan", `Pertanyaan dicocokkan dengan ${N} pasal dan dokumen Anda, bukan dengan ingatan model.`],
+      ["Periksa", "Agen kedua menanyakan buktinya untuk setiap kalimat. Yang tidak bisa menunjuk sumber dihapus."],
+    ] as [string, string][],
     askQ: "Apakah kontrak klien sudah berubah jadi karyawan tetap?",
     askA1: "Klien tetap bekerja setelah PKWT berakhir tanpa perpanjangan tertulis,",
     askA2: "sehingga hubungan kerjanya demi hukum menjadi PKWTT.",
-    proposals: ["Disusun", "Diperiksa", "Dirapikan"],
-    verified: "Bersumber",
 
     ppK: "Kalau Anda sendiri yang di-PHK",
     ppH: "Hak yang tidak diklaim tepat waktu akan hangus.",
@@ -65,17 +60,9 @@ export const COPY = {
     ppSteps: [["Hari PHK", "Minta surat PHK & paklaring"], ["+7 hari kerja", "Batas surat penolakan"], ["+1 bulan", "JHT bisa dicairkan"], ["+6 bulan", "Batas klaim JKP & BPJS Kes"]],
     ppCta: "Hitung hak saya sekarang",
 
-    proofA: "Klaim tanpa pasal hanyalah opini. Kerja AI hanya memberi jawaban yang",
-    proofB: "bisa dibuktikan.",
+    maxim: "Klaim tanpa pasal hanyalah opini.",
+    maximBy: "Prinsip kerja Kerja AI",
 
-    howK: "Cara kerja",
-    howH: "Tiga langkah. Tanpa pelatihan.",
-    howSub: "Kalau Anda bisa melampirkan file ke email, Anda bisa memakai Kerja AI.",
-    steps: [
-      ["Langkah 1", "Seret berkasnya ke layar.", "PDF kontrak, surat PHK, atau slip gaji. Teks diekstrak di browser Anda, tidak ada yang dikirim ke server kami."],
-      ["Langkah 2", "Periksa jenis dokumennya.", "Kerja AI menebak apakah itu PKWT, SP, atau surat PHK. Anda cukup membenarkan atau mengoreksi."],
-      ["Langkah 3", "Tanyakan, hitung, atau susun surat.", "Setiap jawaban membawa sitasi yang membuka pasal aslinya. Anda tetap yang memutuskan."],
-    ],
 
     secK: "Bagaimana dengan kerahasiaan?",
     secH: "Berkas Anda tidak pernah meninggalkan perangkat ini.",
@@ -108,16 +95,15 @@ export const COPY = {
   },
 
   en: {
-    nav: ["Imagine", "Features", "After a layoff", "How it works", "FAQ"],
+    nav: ["Imagine", "Features", "After a layoff", "Pricing", "FAQ"],
     open: "Open app",
-    eyebrow: "Indonesian employment-law assistant · free & open source",
-    slot: [[`${N} articles`, "ready to cite"], ["7 workdays", "to object to a layoff"], ["6 months", "to claim JKP"], ["Rp0", "subscription"]],
+    eyebrow: "Free · open source · your data stays on your device",
+    trust: [`${N} articles ready to cite`, "No account", "No subscription"],
+    quick: { title: "Quick rights check", sub: "Drag the numbers. Everything is computed on your device.", wage: "Monthly wage", tenure: "Years of service", years: "years", reason: "Termination reason", pes: "Severance + UPMK", jkp: "JKP per month", jkpNote: "× 6 months", more: "See full breakdown & deadlines", reasons: [["efisiensi-cegah", "Efficiency"], ["tutup-rugi", "Company closed due to losses"], ["pelanggaran-sp", "Misconduct after 3rd warning"]] },
     h1: "Find the article that strengthens your position — before the deadline passes.",
     lede: `Upload the file tonight. Kerja AI reads every page, matches it against ${N} articles of the Manpower Law, the Job Creation Law and PP 35/2021, and answers your questions with citations you can open one by one. Tomorrow morning you walk into mediation with the law in hand, not a hunch.`,
     cta: "See what it can do",
     cta2: "Try it now, free",
-    inbox: "Files in",
-
     imgK: "Imagine this…",
     imgH: "Three situations you may already know.",
     imgs: [
@@ -127,32 +113,28 @@ export const COPY = {
     ] as [string, string, string][],
 
     featK: "Features",
-    featH: "Eight tools, one goal: rights you can prove.",
-    featSub: "Each tool answers a question that comes up again and again in employment cases. Click one to see an example.",
-    chapters: [
-      ["Read every file", "Upload contracts, termination letters, warnings or payslips. Text is extracted in your browser, page by page, so every answer traces back to its source.", ["PKWT_2022.pdf · 6 pp.", "Termination.pdf · 2 pp.", "Payslip_May.pdf · 1 p.", "✓ 9 pages ready"]],
-      ["Assemble the facts", "Who did what, when, and according to which document. Files are broken down layer by layer into facts you can use.", ["Fact — letter received 3 Nov", "Fact — no prior notice given", "Source — Termination.pdf p. 1"]],
-      ["Ask anything", "Ask in plain language. One agent drafts the answer, a second checks it against your documents and the law.", ["› Is this contract valid?", "Drafted · checked · tidied", "✓ 2 verified citations"]],
-      ["Open the original article", "Every sentence has a citation chip. Click it and the full article opens. Not a summary, not a paraphrase.", ["[S1] PP 35/2021 Art. 8", "[S2] Law 13/2003 Art. 59(7)", "[S3] PHI ruling · 2023"]],
-      ["Compute severance", "Severance, long-service pay, entitlements and separation pay, adjusted for the termination reason. Each figure cites its article.", ["UP   5 mo × 1.0  Rp28,000,000", "UPMK 2 mo        Rp11,200,000", "Total            Rp39,200,000"]],
-      ["After-layoff navigator", "JKP at 60% of wages for 6 months, JHT withdrawal, severance tax, health cover, and how long your savings last.", ["JKP   Rp3,000,000 / mo", "JHT   payable 1 mo after layoff", "JKP claim deadline · 182 days"]],
-      ["Draft letters", "Layoff objections, bipartite invitations, demand letters, PHI claims. Clean templates with model help, and you stay in charge.", ["Layoff objection letter", "Bipartite invitation", "PHI claim — draft 1"]],
-      ["Prepare witnesses", "From written statements, Kerja AI sorts what helps, what you can use, and what is better left alone.", ["● Supports our position", "● Gaps in their account", "● Better not asked"]],
-    ] as [string, string, string[]][],
+    featH: "Everything you need, from termination letter to ruling.",
+    featSub: "Each tool answers a question that comes up again and again in employment cases.",
+    feats: [
+      ["Ask the AI, with sources", "Ask in plain language. Every sentence in the answer points to an article or document page you can open."],
+      ["Read every file", "Contracts, termination letters, warnings, payslips. Text is extracted in your browser, page by page."],
+      ["Severance calculator", "Severance, long-service pay, entitlements and separation pay by termination reason, with articles."],
+      ["After-layoff navigator", "JKP, JHT, severance tax, health cover and every deadline on one screen."],
+      ["Draft letters", "Layoff objections, bipartite invitations, demand letters, PHI claims."],
+      ["Bipartite → mediation → PHI", "Every dispute stage gets its notes, deadlines and the documents to prepare."],
+    ] as [string, string][],
 
-    lyK: "But how is this different from a chatbot?",
-    lyH: "A chatbot guesses. Kerja AI reads first, then answers.",
-    lySub: "General chatbots answer from memory, and memory can be wrong. Kerja AI breaks your file down layer by layer, from raw page to conclusion, and every fact keeps a trail to the page it came from.",
-    layers: [["5", "Conclusion"], ["4", "Facts"], ["3", "Knowledge"], ["2", "Text"], ["1", "File"]],
-
-    askK: "One rule we never bend",
-    askH: "No source, no answer.",
-    askSub: "The first agent writes. The second asks of every sentence: where's the proof? Sentences that can't point to an article or a document page are deleted before you see them.",
+    ansK: "But how is this different from a chatbot?",
+    ansH: "No source, no answer.",
+    ansSub: "General chatbots answer from memory, and memory can be wrong. Kerja AI reads your file first, then re-checks every sentence before you see it.",
+    ansSteps: [
+      ["Read", "Case documents are broken down page by page, so every fact knows where it came from."],
+      ["Match", `Your question is matched against ${N} articles and your documents, not the model's memory.`],
+      ["Check", "A second agent asks for the proof behind every sentence. Anything without a source is deleted."],
+    ] as [string, string][],
     askQ: "Has my client's contract become permanent employment?",
     askA1: "The client kept working after the fixed-term contract ended without a written extension,",
     askA2: "so the relationship became permanent by operation of law.",
-    proposals: ["Drafted", "Checked", "Tidied"],
-    verified: "Sourced",
 
     ppK: "If you're the one laid off",
     ppH: "Rights not claimed on time expire.",
@@ -161,17 +143,9 @@ export const COPY = {
     ppSteps: [["Layoff day", "Get the letter & reference"], ["+7 workdays", "Deadline to object"], ["+1 month", "JHT can be withdrawn"], ["+6 months", "JKP & health cover deadline"]],
     ppCta: "Work out what I'm owed",
 
-    proofA: "A claim without an article is just an opinion. Kerja AI only gives answers you can",
-    proofB: "prove.",
+    maxim: "A claim without an article is just an opinion.",
+    maximBy: "Kerja AI's working principle",
 
-    howK: "How it works",
-    howH: "Three steps. No training.",
-    howSub: "If you can attach a file to an email, you can use Kerja AI.",
-    steps: [
-      ["Step 1", "Drag the files onto the screen.", "Contract, termination letter or payslip PDFs. Text is extracted in your browser; nothing goes to our servers."],
-      ["Step 2", "Check the document types.", "Kerja AI guesses whether it's a contract, a warning or a termination letter. You confirm or correct."],
-      ["Step 3", "Ask, compute, or draft.", "Every answer carries citations that open the original article. You stay in charge."],
-    ],
 
     secK: "What about confidentiality?",
     secH: "Your files never leave this device.",

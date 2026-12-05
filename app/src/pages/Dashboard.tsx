@@ -78,7 +78,7 @@ export default function Dashboard() {
           <div className="card">
             <Empty
               title="Belum ada perkara"
-              body="Buat perkara pertama, lalu unggah kontrak, surat PHK, atau BAP. Anda bisa langsung bertanya dan meminta analisis."
+              body="Buat perkara pertama, lalu unggah kontrak, surat PHK, atau slip gaji. Anda bisa langsung bertanya dan meminta analisis."
               action={<button className="btn primary" onClick={() => setCreating(true)}><Plus size={15} /> Buat perkara</button>}
             />
           </div>

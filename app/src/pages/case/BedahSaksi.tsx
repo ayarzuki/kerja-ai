@@ -68,7 +68,7 @@ JSON: {"posisi":"...","ambil":"...","serang":"...","jangan":"...","deauditu":"..
       <div className="page-hd">
         <div>
           <div className="eyebrow">Pemeriksaan silang</div>
-          <h1>Bedah saksi</h1>
+          <h1>Persiapan saksi</h1>
           <p className="sub">Enam kategori dossier per saksi. Fakta tanpa dasar dokumen ditandai, bukan dikarang.</p>
         </div>
         <div className="row" style={{ gap: 8 }}>
@@ -80,13 +80,13 @@ JSON: {"posisi":"...","ambil":"...","serang":"...","jangan":"...","deauditu":"..
       {err && <div style={{ marginBottom: 12 }}><Notice kind="danger">{err}</Notice></div>}
 
       {witnesses.length === 0 ? (
-        <div className="card"><Empty title="Belum ada saksi" body="Tambahkan saksi dan sumber keterangannya (BAP hal. N atau rekaman menit ke-N), lalu susun dossier." action={<button className="btn primary" onClick={() => setAdd(true)}><Plus size={14} /> Tambah saksi</button>} /></div>
+        <div className="card"><Empty title="Belum ada saksi" body="Tambahkan saksi dan sumber keterangannya (keterangan tertulis hal. N atau rekaman menit ke-N), lalu susun dossier." action={<button className="btn primary" onClick={() => setAdd(true)}><Plus size={14} /> Tambah saksi</button>} /></div>
       ) : (
         <div className="ws" style={{ height: "calc(100vh - 190px)", border: "1px solid hsl(var(--line))", borderRadius: 12, overflow: "hidden", background: "hsl(var(--card))" }}>
           <aside className="ws-sub">
             <div className="eyebrow" style={{ padding: "4px 4px 8px" }}>Saksi ({witnesses.length})</div>
             {witnesses.map((w) => (
-              <button key={w.id} className={`sb-item ${active?.id === w.id ? "on" : ""}`} style={{ color: active?.id === w.id ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: active?.id === w.id ? "hsl(var(--gold)/.1)" : undefined, height: "auto", padding: "7px 8px", display: "block", textAlign: "left" }} onClick={() => setActiveId(w.id)}>
+              <button key={w.id} className={`rail-item ${active?.id === w.id ? "on" : ""}`} style={{ color: active?.id === w.id ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: active?.id === w.id ? "hsl(var(--gold)/.1)" : undefined, height: "auto", padding: "7px 8px", display: "block", textAlign: "left" }} onClick={() => setActiveId(w.id)}>
                 <div className="truncate" style={{ fontSize: 12.5 }}>{w.name}</div>
                 <div className="xs dim truncate">{w.role || "saksi"}</div>
               </button>
@@ -141,7 +141,7 @@ function AddWitness({ onClose, onAdd }: { onClose: () => void; onAdd: (w: Witnes
       <div className="stack-3">
         <Field label="Nama saksi" required><input className="input" autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <Field label="Peran" hint="Saksi fakta, saksi ahli, saksi perusahaan, HR, dsb."><input className="input" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })} /></Field>
-        <Field label="Sumber keterangan" hint="BAP hal. N, rekaman sidang menit ke-N"><input className="input" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
+        <Field label="Sumber keterangan" hint="Keterangan tertulis hal. N, rekaman sidang menit ke-N"><input className="input" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
       </div>
     </Modal>
   );

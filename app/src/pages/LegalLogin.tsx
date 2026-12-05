@@ -6,10 +6,7 @@ export function Login() {
   return (
     <div className="marketing" style={{ display: "grid", placeItems: "center", minHeight: "100vh", padding: 24 }}>
       <div className="card" style={{ width: "min(420px, 100%)", background: "hsl(var(--card))", color: "hsl(var(--ink))", padding: 26 }}>
-        <Link to="/" className="row" style={{ gap: 9, fontWeight: 600, fontSize: 17 }}>
-          <span style={{ color: "hsl(var(--gold))" }}><Bars /></span>
-          <span>Kerja<span style={{ color: "hsl(var(--gold))" }}>AI</span></span>
-        </Link>
+        <Link to="/" className="brand"><Bars /> <span>kerja<b>.ai</b></span></Link>
         <h2 style={{ fontSize: 22, marginTop: 16 }}>Masuk ke ruang kerja</h2>
         <p className="sm muted" style={{ marginTop: 6 }}>
           Kerja AI tidak punya server dan tidak perlu akun. "Masuk" hanya membuka ruang kerja lokal di browser ini.
@@ -63,10 +60,7 @@ function Legal({ title, intro, sections }: { title: string; intro: string; secti
   return (
     <div className="marketing light" style={{ minHeight: "100vh", background: "hsl(var(--bg))", color: "hsl(var(--ink))" }}>
       <nav className="mk-nav" style={{ color: "hsl(var(--ink))" }}>
-        <Link to="/" className="row" style={{ gap: 9, fontWeight: 600 }}>
-          <span style={{ color: "hsl(var(--gold))" }}><Bars /></span>
-          <span>Kerja<span style={{ color: "hsl(var(--gold))" }}>AI</span></span>
-        </Link>
+        <Link to="/" className="brand"><Bars /> <span>kerja<b>.ai</b></span></Link>
         <div className="row" style={{ gap: 16, fontSize: 12.5 }}>
           <Link to="/ketentuan">Ketentuan</Link>
           <Link to="/privasi">Privasi</Link>

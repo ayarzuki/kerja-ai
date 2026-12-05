@@ -65,7 +65,7 @@ export default function Documents() {
           </button>
           <div className="eyebrow" style={{ padding: "6px 4px" }}>Halaman</div>
           {doc.pages.map((p) => (
-            <Link key={p.n} to={`/p/${caseId}/d/${doc.id}/${p.n}`} className={`sb-item ${pageNo === p.n ? "on" : ""}`} style={{ color: pageNo === p.n ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: pageNo === p.n ? "hsl(var(--gold)/.1)" : undefined }}>
+            <Link key={p.n} to={`/p/${caseId}/d/${doc.id}/${p.n}`} className={`rail-item ${pageNo === p.n ? "on" : ""}`} style={{ color: pageNo === p.n ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: pageNo === p.n ? "hsl(var(--gold)/.1)" : undefined }}>
               <span className="mono xs">{String(p.n).padStart(2, "0")}</span>
               <span className="truncate">{p.text.slice(0, 40) || "(kosong)"}</span>
             </Link>
@@ -125,7 +125,7 @@ export default function Documents() {
       >
         <UploadCloud size={22} style={{ color: "hsl(var(--gold))", marginBottom: 6 }} />
         <div style={{ fontWeight: 500 }}>Seret PDF ke sini, atau klik Unggah</div>
-        <div className="xs dim" style={{ marginTop: 4 }}>PKWT, surat PHK, SP, BAP, slip upah, gugatan · maks 40 MB per file</div>
+        <div className="xs dim" style={{ marginTop: 4 }}>PKWT, surat PHK, SP, risalah, slip upah, gugatan · maks 40 MB per file</div>
         {busy && (
           <div className="xs" style={{ marginTop: 8, color: "hsl(var(--gold))" }}>
             Membaca {busy}… {prog?.total ? `${prog.done}/${prog.total} halaman` : ""}

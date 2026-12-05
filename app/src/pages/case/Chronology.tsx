@@ -107,7 +107,7 @@ function AddEvent({ caseId, onClose }: { caseId: string; onClose: () => void }) 
         </div>
         <Field label="Peristiwa" required><input className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></Field>
         <Field label="Keterangan"><textarea className="textarea" value={f.detail} onChange={(e) => setF({ ...f, detail: e.target.value })} /></Field>
-        <Field label="Sumber" hint="Contoh: PKWT hal. 1, BAP saksi hal. 14"><input className="input" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
+        <Field label="Sumber" hint="Contoh: PKWT hal. 1, risalah bipartit hal. 2"><input className="input" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} /></Field>
       </div>
     </Modal>
   );

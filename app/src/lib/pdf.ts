@@ -45,7 +45,7 @@ export function guessKind(name: string): string {
   const n = name.toLowerCase();
   if (n.includes("pkwt") || n.includes("kontrak") || n.includes("perjanjian")) return "Perjanjian kerja";
   if (n.includes("phk") || n.includes("pemutusan")) return "Surat PHK";
-  if (n.includes("bap") || n.includes("berita")) return "BAP / berita acara";
+  if (n.includes("risalah") || n.includes("berita") || n.includes("bap")) return "Risalah / berita acara";
   if (n.includes("sp") || n.includes("peringatan")) return "Surat peringatan";
   if (n.includes("gugatan") || n.includes("gugat")) return "Gugatan";
   if (n.includes("jawaban")) return "Jawaban";
