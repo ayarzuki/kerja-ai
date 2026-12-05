@@ -93,7 +93,7 @@ function seed(): State {
       { id: uid("ev"), caseId, date: "2025-02-28", title: "Masa PKWT berakhir", detail: "Pekerja tetap dijadwalkan bekerja; tidak ada pemberitahuan tertulis berakhirnya kontrak.", source: "Keterangan pekerja", weight: "kunci" },
       { id: uid("ev"), caseId, date: "2025-10-03", title: "Pekerja dilarang masuk", detail: "Akses pabrik dicabut; upah Oktober tidak dibayar penuh.", source: "Keterangan pekerja", weight: "pendukung" },
     ],
-    settings: { ...DEFAULT_SETTINGS, theme: "dark", lang: "id" },
+    settings: { ...DEFAULT_SETTINGS, theme: "light", lang: "id" },
   };
 }
 

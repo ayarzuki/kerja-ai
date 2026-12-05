@@ -1,282 +1,293 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  ArrowRight, ShieldCheck, FileText, Layers, Quote, Calculator, PenLine, Lock, Code2,
-  Scale, Sparkles, BookOpen, Check, ChevronDown,
+  ArrowRight, Play, Lock, ShieldCheck, Code2, KeyRound, Scale, Check, ChevronDown, Quote,
+  Upload, ListChecks, MessageSquare, LifeBuoy, CalendarClock, Wallet, HeartPulse, Landmark,
 } from "lucide-react";
 import { Link } from "../lib/router";
 import { useApp } from "../lib/store";
-import { CORPUS_META } from "../lib/corpus";
+import { COPY } from "./landingCopy";
 import { Bars } from "../components/Shell";
 
-const T = {
-  id: {
-    nav: ["Fitur", "Cara kerja", "Keamanan", "Harga", "FAQ"],
-    tag: "Untuk praktisi ketenagakerjaan",
-    h1a: "Berkas perkara kerja,",
-    h1b: "dipahami — bukan sekadar dibaca.",
-    sub: "Kerja AI membaca dokumen perkara, mencocokkannya dengan UU Ketenagakerjaan dan PP 35/2021, lalu menjawab dengan sitasi pasal yang bisa Anda buka sendiri. Multi-agen: satu menyusun, satu memverifikasi.",
-    cta: "Coba demo lokal",
-    cta2: "Lihat cara kerjanya",
-    stats: [[String(CORPUS_META.articles), "pasal dibundel"], [String(CORPUS_META.regulations), "regulasi inti"], ["0", "biaya server"]],
-    featKicker: "Fitur",
-    featH: "Yang benar-benar dibutuhkan sebelum bersidang.",
-    feats: [
-      ["Baca berkas, bukan sekadar OCR", "Unggah PDF; teks diekstrak per halaman dan bisa ditelusuri balik ke halaman asal."],
-      ["Lima lapis pemahaman", "Berkas → Teks → Pengetahuan → Fakta → Sintesis. Setiap fakta menyimpan jejak ke sumbernya."],
-      ["Jawaban bersitasi", "Setiap klaim normatif menunjuk pasal. Klaim tanpa sumber dibuang oleh agen verifikator."],
-      ["Kalkulator pesangon PP 35/2021", "UP, UPMK, penggantian hak, dan uang pisah — lengkap dengan pasal dan peringatan."],
-      ["Draf surat & argumen", "SP, somasi, gugatan PHI, jawaban, eksepsi. Template + bantuan model, bukan kotak hitam."],
-      ["Korpus lokal", `UU 13/2003, PP 35/2021, dan UU 2/2004 (${CORPUS_META.articles} pasal) ikut dalam aplikasi. Tanpa API tetap bisa cari pasal.`],
-    ],
-    howK: "Cara kerja",
-    howH: "Tiga langkah, langsung bekerja.",
-    steps: [
-      ["Unggah", "Seret PDF kontrak, SK, BAP, atau surat PHK. Teks diekstrak di browser Anda."],
-      ["Konfirmasi", "Beri nama dokumen dan jenisnya. Tidak ada data yang dikirim ke server kami."],
-      ["Tanya & buktikan", "Ajukan pertanyaan. Setiap jawaban membawa chip sitasi yang membuka pasal aslinya."],
-    ],
-    secK: "Privasi",
-    secH: "Data perkara tidak pernah meninggalkan browser.",
-    secs: [
-      ["Local-first", "Perkara, dokumen, dan riwayat tersimpan di IndexedDB perangkat Anda."],
-      ["Tanpa akun", "Tidak ada pendaftaran, tidak ada server, tidak ada pelacakan."],
-      ["Kunci Anda", "API key hanya untuk provider pilihan Anda; tidak melewati backend Kerja AI."],
-      ["Bisa diaudit", "Kode MIT. Unduh, baca, jalankan sendiri. Tidak ada kotak hitam."],
-    ],
-    priceK: "Harga",
-    priceH: "Gratis. Anda hanya membayar token.",
-    priceSub: "Kerja AI tidak menjual langganan. Perangkat lunaknya MIT; biaya satu-satunya adalah model AI yang Anda pilih — atau nol, jika memakai Ollama lokal.",
-    priceBtn: "Mulai tanpa biaya",
-    faqK: "FAQ",
-    faqH: "Pertanyaan yang sering diajukan.",
-    faqs: [
-      ["Apakah data perkara saya aman?", "Dokumen diproses di browser dan disimpan di IndexedDB perangkat Anda. Hanya potongan sumber yang relevan yang dikirim ke provider AI pilihan Anda saat Anda bertanya."],
-      ["Apakah AI bisa salah?", "Bisa. Karena itu setiap klaim wajib punya sitasi, ada agen verifikator yang membuang klaim tanpa dukungan, dan semua sitasi bisa dibuka. Keputusan hukum tetap di tangan Anda."],
-      ["Apakah harus punya API key?", "Tidak untuk mencari pasal dan menghitung pesangon. Untuk jawaban yang dianalisis, tambahkan kunci provider (OpenRouter, OpenAI, Gemini, DeepSeek, Groq) atau jalankan Ollama lokal tanpa biaya token."],
-      ["Apakah ini pengganti advokat?", "Bukan. Ini alat riset dan produktivitas. Untuk perkara nyata, verifikasi dengan advokat dan salinan resmi peraturan."],
-      ["Bagaimana menambah regulasi baru?", "Letakkan PDF resmi di corpus/raw, jalankan scripts/build-corpus.py lalu scripts/build-data.mjs. Panduan ada di /docs."],
-    ],
-    foot: "Alat riset ketenagakerjaan. Bukan pengganti nasihat hukum.",
-  },
-  en: {
-    nav: ["Features", "How it works", "Privacy", "Pricing", "FAQ"],
-    tag: "For employment-law practitioners",
-    h1a: "Case files, understood —",
-    h1b: "not merely read.",
-    sub: "Kerja AI reads the case documents, matches them against Indonesian labour law and PP 35/2021, then answers with article citations you can open yourself. Multi-agent: one drafts, one verifies.",
-    cta: "Try the local demo",
-    cta2: "See how it works",
-    stats: [[String(CORPUS_META.articles), "articles bundled"], [String(CORPUS_META.regulations), "core regulations"], ["0", "server cost"]],
-    featKicker: "Features",
-    featH: "What you actually need before the hearing.",
-    feats: [
-      ["Reads files, not just OCR", "Upload a PDF; text is extracted per page and every answer can point back to it."],
-      ["Five layers of understanding", "File → Text → Knowledge → Facts → Synthesis. Every fact keeps its trail."],
-      ["Cited answers", "Every normative claim points to an article. Unsupported claims are dropped by the verifier."],
-      ["PP 35/2021 severance calculator", "UP, UPMK, replacement rights, separation pay — with articles and caveats."],
-      ["Draft letters & arguments", "Warnings, demand letters, PHI claims, replies, exceptions. Templates plus model help."],
-      ["Local corpus", `UU 13/2003, PP 35/2021 and UU 2/2004 (${CORPUS_META.articles} articles) ship with the app. Search works without any API.`],
-    ],
-    howK: "How it works",
-    howH: "Three steps, then you're working.",
-    steps: [
-      ["Upload", "Drop PDFs of contracts, decisions, minutes or termination letters. Text is extracted in your browser."],
-      ["Confirm", "Name the file and its type. Nothing is sent to our servers."],
-      ["Ask & prove", "Ask anything. Every answer carries citation chips that open the original article."],
-    ],
-    secK: "Privacy",
-    secH: "Case data never leaves your browser.",
-    secs: [
-      ["Local-first", "Cases, documents and history live in your device's IndexedDB."],
-      ["No account", "No sign-up, no server, no tracking."],
-      ["Your key", "The API key only goes to the provider you choose; it never passes through a Kerja AI backend."],
-      ["Auditable", "MIT licensed. Download, read, run it yourself."],
-    ],
-    priceK: "Pricing",
-    priceH: "Free. You only pay for tokens.",
-    priceSub: "Kerja AI sells no subscription. The software is MIT; the only cost is the model you pick — or zero with local Ollama.",
-    priceBtn: "Start for free",
-    faqK: "FAQ",
-    faqH: "Frequently asked questions.",
-    faqs: [
-      ["Is my case data safe?", "Documents are processed in the browser and stored in IndexedDB. Only the relevant source excerpts are sent to your chosen AI provider when you ask."],
-      ["Can the AI be wrong?", "Yes. Every claim must carry a citation, a verifier drops unsupported claims, and every citation opens. Legal judgement stays with you."],
-      ["Do I need an API key?", "Not to search articles or compute severance. For analysed answers, add a provider key or run Ollama locally at zero token cost."],
-      ["Does this replace a lawyer?", "No. It is a research and productivity tool. For real matters, verify with counsel and the official gazette."],
-      ["How do I add new regulations?", "Drop the official PDF into corpus/raw, run scripts/build-corpus.py then scripts/build-data.mjs. See /docs."],
-    ],
-    foot: "Employment-law research tool. Not legal advice.",
-  },
-};
+const T = COPY;
 
+const ANCHORS = ["bayangkan", "fitur", "pasca-phk", "cara-kerja", "faq"];
+const CITES = ["UU 13/2003 Pasal 59 ayat (7)", "PP 35/2021 Pasal 40", "PP 6/2025 Pasal 21", "UU 2/2004 Pasal 3", "PP 35/2021 Pasal 39", "Permenaker 4/2022", "PP 68/2009 Pasal 4", "Perpres 59/2024", "PKWT klien · hal. 2", "Surat PHK · hal. 1"];
+
+/* ---------------------------------------------------------------- hooks */
+function useReveal() {
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+    const io = new IntersectionObserver((ents) => ents.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
+function useTicker(n: number, ms: number, enabled = true) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const t = setInterval(() => setI((x) => (x + 1) % n), ms);
+    return () => clearInterval(t);
+  }, [n, ms, enabled]);
+  return [i, setI] as const;
+}
+
+/* ============================================================== page */
 export default function Landing() {
   const app = useApp();
-  const t = T[app.settings.lang] ?? T.id;
+  const lang = app.settings.lang === "en" ? "en" : "id";
+  const t = T[lang];
   const [faq, setFaq] = useState<number | null>(0);
+  const [slot] = useTicker(t.slot.length, 2600);
+  const [chap, setChap] = useTicker(t.chapters.length, 4800);
+  useReveal();
 
   return (
-    <div className="marketing">
-      <nav className="mk-nav">
+    <div className="marketing lp">
+      <nav className="mk-nav lp-nav">
         <Link to="/" className="row" style={{ gap: 9, fontWeight: 600 }}>
-          <span style={{ color: "hsl(var(--gold))" }}><Bars /></span>
-          <span>Kerja<span style={{ color: "hsl(var(--gold))" }}>AI</span></span>
+          <span style={{ color: "var(--accent)" }}><Bars /></span>
+          <span className="serif">Kerja<span style={{ color: "var(--accent)" }}> AI</span></span>
         </Link>
-        <div className="row" style={{ gap: 22, fontSize: 12.5, color: "hsl(42 20% 74%)" }}>
-          {t.nav.map((n, i) => (
-            <a key={n} href={`#${["fitur", "cara-kerja", "keamanan", "harga", "faq"][i]}`} style={{ display: i > 2 ? "none" : "inline" }}>{n}</a>
-          ))}
+        <div className="row lp-links" style={{ gap: 22 }}>
+          {t.nav.map((n, i) => <a key={n} href={`#${ANCHORS[i]}`}>{n}</a>)}
         </div>
         <div className="row" style={{ gap: 8 }}>
-          <button className="btn sm ghost" style={{ color: "hsl(42 30% 90%)" }} onClick={() => app.setLang(app.settings.lang === "id" ? "en" : "id")}>
-            {app.settings.lang === "id" ? "EN" : "ID"}
-          </button>
-          <Link to="/dashboard" className="btn sm gold">{app.settings.lang === "id" ? "Buka aplikasi" : "Open app"} <ArrowRight size={13} /></Link>
+          <div className="lp-lang" role="group" aria-label="Language">
+            {(["id", "en"] as const).map((l) => (
+              <button key={l} className={lang === l ? "on" : ""} onClick={() => app.setLang(l)}>{l.toUpperCase()}</button>
+            ))}
+          </div>
+          <Link to="/dashboard" className="btn sm lp-btn-gold">{t.open} <ArrowRight size={13} /></Link>
         </div>
       </nav>
 
-      <header className="mk-hero">
-        <div className="mk-kicker">{t.tag}</div>
-        <h1 style={{ marginTop: 16 }}>
-          {t.h1a}
-          <br />
-          <em>{t.h1b}</em>
-        </h1>
-        <p>{t.sub}</p>
-        <div className="row wrap" style={{ marginTop: 26, gap: 10 }}>
-          <Link to="/dashboard" className="btn lg gold">{t.cta} <ArrowRight size={15} /></Link>
-          <a href="#cara-kerja" className="btn lg" style={{ background: "transparent", color: "hsl(42 30% 92%)", borderColor: "hsl(0 0% 100% / .25)" }}>{t.cta2}</a>
-        </div>
-        <div className="row wrap" style={{ marginTop: 42, gap: 42 }}>
-          {t.stats.map(([n, l]) => (
-            <div key={l}>
-              <div className="serif" style={{ fontSize: 30, color: "hsl(var(--gold))", lineHeight: 1 }}>{n}</div>
-              <div className="xs" style={{ color: "hsl(42 18% 66%)", letterSpacing: ".08em", textTransform: "uppercase", marginTop: 4 }}>{l}</div>
-            </div>
-          ))}
+      {/* ------------------------------------------------------------- hero */}
+      <header className="lp-hero">
+        <Vortex label={t.inbox} />
+        <div className="lp-wrap lp-hero-in">
+          <p className="lp-eyebrow mono">{t.eyebrow}</p>
+          <div className="lp-slot" aria-hidden="true">
+            <ul style={{ transform: `translateY(${-slot * 1.12}em)` }}>
+              {t.slot.map(([big, small]) => <li key={big}><span>{big}</span><small className="mono">{small}</small></li>)}
+            </ul>
+          </div>
+          <h1 className="lp-h1">{t.h1.split(" — ")[0]}{t.h1.includes(" — ") && <> — <span>{t.h1.split(" — ")[1]}</span></>}</h1>
+          <p className="lp-lede">{t.lede}</p>
+          <div className="row wrap" style={{ gap: 10, marginTop: 28 }}>
+            <a href="#fitur" className="btn lg lp-btn-gold"><Play size={14} fill="currentColor" /> {t.cta}</a>
+            <Link to="/dashboard" className="btn lg lp-btn-ghost">{t.cta2}</Link>
+          </div>
         </div>
       </header>
 
-      <section className="mk-sec" id="fitur">
-        <div className="mk-kicker">{t.featKicker}</div>
-        <h2 style={{ fontSize: "clamp(26px,3.4vw,40px)", margin: "10px 0 26px", maxWidth: "22ch" }}>{t.featH}</h2>
-        <div className="mk-grid">
-          {t.feats.map(([h, b], i) => (
-            <div className="mk-card" key={h}>
-              <div className="row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
-                <span className="mono xs" style={{ color: "hsl(var(--gold))" }}>{String(i + 1).padStart(2, "0")}</span>
-                {[FileText, Layers, Quote, Calculator, PenLine, BookOpen][i] && (() => {
-                  const Icon = [FileText, Layers, Quote, Calculator, PenLine, BookOpen][i];
-                  return <Icon size={16} style={{ color: "hsl(42 30% 80%)" }} />;
-                })()}
-              </div>
-              <h3>{h}</h3>
-              <p>{b}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mk-sec" id="cara-kerja">
-        <div className="mk-kicker">{t.howK}</div>
-        <h2 style={{ fontSize: "clamp(26px,3.4vw,40px)", margin: "10px 0 26px" }}>{t.howH}</h2>
-        <div className="mk-grid">
-          {t.steps.map(([h, b], i) => (
-            <div key={h} style={{ borderTop: "1px solid hsl(0 0% 100% / .18)", paddingTop: 14 }}>
-              <div className="row" style={{ gap: 10 }}>
-                <span className="serif" style={{ fontSize: 26, color: "hsl(var(--gold))" }}>{i + 1}</span>
-                <h3 style={{ fontSize: 15 }}>{h}</h3>
-              </div>
-              <p className="sm" style={{ marginTop: 6, color: "hsl(42 22% 76%)" }}>{b}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mk-card" style={{ marginTop: 18, padding: 0, overflow: "hidden" }}>
-          <div className="row" style={{ padding: "8px 12px", borderBottom: "1px solid hsl(0 0% 100% / .1)", gap: 6 }}>
-            {["#c62828", "#ef9a9a", "#90a4ae"].map((c) => <span key={c} style={{ width: 7, height: 7, borderRadius: 9, background: c }} />)}
-            <span className="xs mono" style={{ marginLeft: 8, opacity: .5 }}>app.kerja-ai.local/p/perkara/c</span>
-          </div>
-          <div style={{ padding: 18, display: "grid", gap: 10 }}>
-            <div className="row" style={{ gap: 8, opacity: .8 }}>
-              <span className="badge" style={{ background: "hsl(0 0% 100% / .08)", color: "hsl(42 30% 88%)", borderColor: "hsl(0 0% 100% / .14)" }}>Anda</span>
-              <span className="sm">Apakah PKWT yang tetap bekerja setelah berakhir otomatis menjadi PKWTT?</span>
-            </div>
-            <div style={{ borderLeft: "2px solid hsl(var(--gold) / .6)", paddingLeft: 12 }}>
-              <div className="row" style={{ gap: 6, marginBottom: 4 }}>
-                <span className="badge gold">Kerja AI</span>
-                <span className="xs" style={{ color: "hsl(42 18% 62%)" }}>2 agen · diverifikasi</span>
-              </div>
-              <p className="sm" style={{ color: "hsl(42 25% 84%)" }}>
-                Bila pekerja tetap bekerja setelah PKWT berakhir, hubungan kerja demi hukum berubah menjadi PKWTT sejak berakhirnya PKWT.
-              </p>
-              <div className="row wrap" style={{ marginTop: 8, gap: 6 }}>
-                <span className="cite"><Quote size={10} /> UU 13/2003 Pasal 59 ayat (7)</span>
-                <span className="cite"><Quote size={10} /> PP 35/2021 Pasal 8</span>
-              </div>
-            </div>
+      {/* ---------------------------------------------------------- imagine */}
+      <section className="lp-sec" id="bayangkan">
+        <div className="lp-wrap">
+          <SecHead k={t.imgK} h={t.imgH} />
+          <div className="lp-imagine">
+            {t.imgs.map(([lead, scene, payoff], i) => (
+              <article key={lead} className="lp-scene" data-reveal style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}>
+                <p className="lp-scene-lead serif">{lead}</p>
+                <p className="lp-scene-body">{scene}</p>
+                <p className="lp-scene-pay"><ArrowRight size={14} /> <span>{payoff}</span></p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="mk-sec" id="keamanan">
-        <div className="mk-kicker">{t.secK}</div>
-        <h2 style={{ fontSize: "clamp(26px,3.4vw,40px)", margin: "10px 0 26px" }}>{t.secH}</h2>
-        <div className="mk-grid">
-          {t.secs.map(([h, b], i) => (
-            <div key={h} className="row" style={{ alignItems: "flex-start", gap: 12, borderTop: "1px solid hsl(0 0% 100% / .14)", paddingTop: 14 }}>
-              {(() => { const Icon = [Lock, ShieldCheck, KeyRoundIcon, Code2][i] ?? Lock; return <Icon size={17} style={{ color: "hsl(var(--gold))", flex: "none", marginTop: 2 }} />; })()}
-              <div>
-                <h3 style={{ fontSize: 14 }}>{h}</h3>
-                <p className="sm" style={{ marginTop: 4, color: "hsl(42 22% 76%)" }}>{b}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mk-sec" id="harga">
-        <div className="mk-kicker">{t.priceK}</div>
-        <div className="grid-2" style={{ alignItems: "center", marginTop: 10 }}>
-          <div>
-            <h2 style={{ fontSize: "clamp(26px,3.4vw,40px)" }}>{t.priceH}</h2>
-            <p className="sm" style={{ marginTop: 12, color: "hsl(42 22% 76%)", maxWidth: "48ch" }}>{t.priceSub}</p>
-            <Link to="/dashboard" className="btn gold lg" style={{ marginTop: 20 }}>{t.priceBtn} <ArrowRight size={15} /></Link>
-          </div>
-          <div className="mk-card">
-            <div className="spread">
-              <span className="mk-kicker">Open source</span>
-              <span className="badge gold">MIT</span>
-            </div>
-            <div className="serif" style={{ fontSize: 44, margin: "10px 0 2px" }}>Rp0</div>
-            <p className="sm" style={{ color: "hsl(42 22% 76%)" }}>per bulan, selamanya. Tanpa seat, tanpa batas perkara.</p>
-            <hr style={{ borderColor: "hsl(0 0% 100% / .12)" }} />
-            <div className="stack-2 sm" style={{ color: "hsl(42 25% 82%)" }}>
-              {["Semua fitur inti", "Korpus regulasi dibundel", "Multi-agen + verifikasi sitasi", "Ollama / LM Studio tanpa biaya token", "Deploy sendiri di Cloudflare Pages"].map((x) => (
-                <div key={x} className="row" style={{ gap: 8 }}><Check size={13} color="hsl(var(--gold))" /> {x}</div>
+      {/* --------------------------------------------------------- features */}
+      <section className="lp-sec" id="fitur">
+        <div className="lp-wrap">
+          <SecHead k={t.featK} h={t.featH} sub={t.featSub} />
+          <div className="lp-chapters" data-reveal>
+            <ol className="lp-chap-list">
+              {t.chapters.map(([title], i) => (
+                <li key={title}>
+                  <button className={chap === i ? "on" : ""} onClick={() => setChap(i)}>
+                    <span className="mono">{String(i + 1).padStart(2, "0")}</span>
+                    <span>{title}</span>
+                    {chap === i && <i key={`p${chap}`} className="lp-prog" />}
+                  </button>
+                </li>
               ))}
+            </ol>
+            <div className="lp-window" key={`w${chap}`}>
+              <div className="lp-window-bar"><span /><span /><span /><em className="mono">app.kerja-ai · {t.chapters[chap][0]}</em></div>
+              <div className="lp-window-bd">
+                <h3 className="serif">{t.chapters[chap][0]}</h3>
+                <p>{t.chapters[chap][1]}</p>
+                <div className="lp-lines mono">
+                  {t.chapters[chap][2].map((l, k) => <div key={l} style={{ animationDelay: `${0.15 + k * 0.18}s` }}>{l}</div>)}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mk-sec" id="faq">
-        <div className="mk-kicker">{t.faqK}</div>
-        <h2 style={{ fontSize: "clamp(26px,3.4vw,40px)", margin: "10px 0 22px" }}>{t.faqH}</h2>
-        <div className="stack-2" style={{ maxWidth: 820 }}>
-          {t.faqs.map(([q, a], i) => (
-            <div key={q} style={{ border: "1px solid hsl(0 0% 100% / .13)", borderRadius: 10, background: "hsl(0 0% 100% / .03)" }}>
-              <button className="spread" style={{ width: "100%", background: "none", border: 0, padding: "13px 15px", color: "inherit", textAlign: "left" }} onClick={() => setFaq(faq === i ? null : i)}>
-                <span className="sm" style={{ fontWeight: 500 }}>{q}</span>
-                <ChevronDown size={15} style={{ transform: faq === i ? "rotate(180deg)" : undefined, transition: ".15s", flex: "none" }} />
-              </button>
-              {faq === i && <p className="sm" style={{ padding: "0 15px 14px", color: "hsl(42 22% 76%)" }}>{a}</p>}
+      {/* ----------------------------------------------------------- layers */}
+      <section className="lp-sec">
+        <div className="lp-wrap lp-split">
+          <div data-reveal><SecHead k={t.lyK} h={t.lyH} sub={t.lySub} /></div>
+          <div className="lp-layers" data-reveal>
+            {t.layers.map(([code, name], k) => (
+              <div key={code} className="lp-layer" style={{ "--c": `var(--l${5 - k})`, "--d": `${(4 - k) * 0.12}s` } as React.CSSProperties}>
+                <b className="mono">{code}</b><span className="mono">{name}</span><i />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- ask */}
+      <section className="lp-sec">
+        <div className="lp-wrap lp-split rev">
+          <div className="lp-ask" data-reveal>
+            <div className="lp-q"><MessageSquare size={13} /> {t.askQ}<i className="lp-caret" /></div>
+            <div className="lp-props">
+              {t.proposals.map((p, k) => <span key={p} className="mono" style={{ animationDelay: `${0.4 + k * 0.15}s` }}>{p}</span>)}
             </div>
-          ))}
+            <div className="lp-answer">
+              <p>{t.askA1} <span className="cite"><Quote size={10} /> PKWT klien · hal. 2</span></p>
+              <p>{t.askA2} <span className="cite"><Quote size={10} /> UU 13/2003 Pasal 59 ayat (7)</span></p>
+              <span className="lp-stamp mono">✓ {t.verified}</span>
+            </div>
+          </div>
+          <div data-reveal><SecHead k={t.askK} h={t.askH} sub={t.askSub} /></div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------- pasca-PHK */}
+      <section className="lp-sec lp-pp" id="pasca-phk">
+        <div className="lp-wrap">
+          <div className="lp-split">
+            <div data-reveal>
+              <SecHead k={t.ppK} h={t.ppH} sub={t.ppSub} />
+              <Link to="/pasca-phk" className="btn lg lp-btn-gold" style={{ marginTop: 22 }}><LifeBuoy size={15} /> {t.ppCta} <ArrowRight size={14} /></Link>
+            </div>
+            <div className="lp-pp-grid" data-reveal>
+              {t.ppStats.map(([big, small], k) => {
+                const Icon = [Landmark, Wallet, HeartPulse, CalendarClock][k];
+                return (
+                  <div key={big} className="lp-pp-stat" style={{ "--d": `${k * 0.1}s` } as React.CSSProperties}>
+                    <Icon size={15} />
+                    <div className="serif">{big}</div>
+                    <span className="mono">{small}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <ol className="lp-pp-line" data-reveal>
+            {t.ppSteps.map(([when, what], k) => (
+              <li key={when} style={{ "--d": `${k * 0.18}s` } as React.CSSProperties}>
+                <span className="mono">{when}</span>
+                <b>{what}</b>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ proof */}
+      <section className="lp-proof">
+        <h2 className="lp-wrap serif" data-reveal>{t.proofA} <em>{t.proofB}</em></h2>
+        <div className="lp-marquee" aria-hidden="true">
+          <div>{[...CITES, ...CITES].map((c, k) => <span key={k} className="cite"><Quote size={10} /> {c}</span>)}</div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- how */}
+      <section className="lp-sec" id="cara-kerja">
+        <div className="lp-wrap">
+          <SecHead k={t.howK} h={t.howH} sub={t.howSub} />
+          <div className="lp-steps">
+            {t.steps.map(([k, h, b], i) => {
+              const Icon = [Upload, ListChecks, MessageSquare][i];
+              return (
+                <div key={k} className="lp-step" data-reveal style={{ "--d": `${i * 0.12}s` } as React.CSSProperties}>
+                  <div className="lp-step-n serif">{i + 1}</div>
+                  <p className="lp-eyebrow mono" style={{ marginTop: 14 }}>{k}</p>
+                  <h3 className="serif">{h}</h3>
+                  <p className="lp-muted">{b}</p>
+                  <div className="lp-step-ico"><Icon size={18} /></div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------------- security */}
+      <section className="lp-sec" id="keamanan">
+        <div className="lp-wrap">
+          <SecHead k={t.secK} h={t.secH} sub={t.secSub} />
+          <div className="lp-sec-grid">
+            {t.secs.map(([h, b], i) => {
+              const Icon = [Lock, ShieldCheck, KeyRound, Code2][i];
+              return (
+                <div key={h} className="lp-sec-item" data-reveal style={{ "--d": `${i * 0.08}s` } as React.CSSProperties}>
+                  <Icon size={17} />
+                  <h3>{h}</h3>
+                  <p className="lp-muted">{b}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------- pricing */}
+      <section className="lp-sec" id="harga">
+        <div className="lp-wrap lp-split">
+          <div data-reveal>
+            <SecHead k={t.priceK} h={t.priceH} sub={t.priceSub} />
+            <Link to="/dashboard" className="btn lg lp-btn-gold" style={{ marginTop: 22 }}>{t.priceBtn} <ArrowRight size={15} /></Link>
+          </div>
+          <div className="lp-price" data-reveal>
+            <div className="spread"><span className="lp-eyebrow mono">Open source</span><span className="badge gold">MIT</span></div>
+            <div className="serif lp-price-n">Rp0</div>
+            <p className="lp-muted">{t.perMonth}</p>
+            <hr />
+            <div className="stack-2">
+              {t.priceList.map((x) => <div key={x} className="row sm" style={{ gap: 8 }}><Check size={13} color="var(--accent)" /> {x}</div>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- FAQ */}
+      <section className="lp-sec" id="faq">
+        <div className="lp-wrap">
+          <SecHead k={t.faqK} h={t.faqH} />
+          <div className="lp-faq">
+            {t.faqs.map(([q, a], i) => (
+              <div key={q} className={`lp-faq-item ${faq === i ? "open" : ""}`}>
+                <button onClick={() => setFaq(faq === i ? null : i)}>
+                  <span>{q}</span><ChevronDown size={15} />
+                </button>
+                <div className="lp-faq-a"><p>{a}</p></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lp-close">
+        <div className="lp-wrap" data-reveal>
+          <span style={{ color: "var(--accent)" }}><Bars /></span>
+          <h2 className="serif">{t.closeH}</h2>
+          <Link to="/dashboard" className="btn lg lp-btn-gold">{t.open} <ArrowRight size={15} /></Link>
         </div>
       </section>
 
       <footer className="footer">
         <div className="row" style={{ gap: 8 }}><Scale size={14} /> <span>{t.foot}</span></div>
         <div className="row" style={{ gap: 16 }}>
+          <Link to="/pasca-phk">Pasca-PHK</Link>
           <Link to="/docs">Docs</Link>
           <Link to="/arsitektur">Arsitektur</Link>
           <Link to="/ketentuan">Ketentuan</Link>
@@ -288,6 +299,39 @@ export default function Landing() {
   );
 }
 
-function KeyRoundIcon(p: { size?: number; style?: React.CSSProperties }) {
-  return <Sparkles {...p} />;
+function SecHead({ k, h, sub }: { k: string; h: string; sub?: string }) {
+  return (
+    <div className="lp-head" data-reveal>
+      <p className="lp-eyebrow mono">{k}</p>
+      <h2 className="serif">{h}</h2>
+      {sub && <p className="lp-muted lp-sub">{sub}</p>}
+    </div>
+  );
+}
+
+/** Pages drifting in from the edges and dissolving into a slowly turning ring. */
+function Vortex({ label }: { label: string }) {
+  const sheets = Array.from({ length: 14 }, (_, k) => {
+    const ang = (k / 14) * Math.PI * 2 + (k % 3) * 0.4;
+    const dist = 420 + (k % 4) * 90;
+    return {
+      x: Math.round(Math.cos(ang) * dist),
+      y: Math.round(Math.sin(ang) * dist * 0.62),
+      r: Math.round(((k * 47) % 70) - 35),
+      d: (k * 0.73) % 9,
+      s: 0.7 + ((k * 13) % 5) / 10,
+    };
+  });
+  return (
+    <div className="lp-vortex" aria-hidden="true">
+      <div className="lp-glow" />
+      <div className="lp-ring" /><div className="lp-ring r2" />
+      {sheets.map((p, k) => (
+        <span key={k} className="lp-sheet" style={{ "--x": `${p.x}px`, "--y": `${p.y}px`, "--r": `${p.r}deg`, "--s": p.s, animationDelay: `-${p.d}s` } as React.CSSProperties}>
+          <i /><i /><i /><i />
+        </span>
+      ))}
+      <span className="lp-inbox mono"><b /> {label}</span>
+    </div>
+  );
 }
