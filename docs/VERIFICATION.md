@@ -129,3 +129,36 @@ Two real defects found by testing, both fixed:
    emitted zero timestamps. Switching to `dtype: "fp32"` fixed both accuracy and timestamps.
 2. **Duration was 0.** `audio.length` was read after transferring the buffer to the worker
    (detached). Length is now captured before `postMessage`.
+
+
+## 10. PR #2 review — post-PHK navigator, new landing, light theme
+
+PR from `evilzeda` (cross-repo, 11 files, +1504/-287). Reviewed line by line before merge.
+
+**Security review:** no `fetch`/XHR/beacon/eval, no new dependencies, no credential access,
+no third-party scripts. Only outbound links are official government/BPJS sites opened by the
+user. The new favicon carried a C2PA provenance blob (Claude-generated metadata, ~9 KB); it was
+stripped to a clean 359-byte SVG.
+
+**Build & UI:** `tsc -b && vite build` clean; landing, dashboard, overview, chat, documents,
+pesangon, pemahaman, rekaman, korpus, settings, and both `/pasca-phk` routes render with zero
+404 assets. Chat retrieval still answers with citations; pesangon default still Rp12.075.000.
+
+**Legal review found five issues** (fixed in `ba88aa5` before merge):
+1. JKP used a flat 60% × 6 for every PHK. PP 6/2025 does set 60% × 6, but only for PHK on/after
+   7 Feb 2025; older PHK follows PP 37/2021 (45% × 3 + 25% × 3). The calculator now switches on
+   the PHK date: Rp18.000.000 (new) vs Rp10.500.000 (old) for the same Rp5.000.000 capped wage.
+2. The "6 consecutive months of contributions" test was kept for all cases; PP 6/2025 removed
+   it. It now applies only to the pre-7 Feb 2025 regime.
+3. The "max 3 JKP claims" note could not be verified in PP 37/2021 or PP 6/2025 — removed.
+4. A note said contributions continue during a PHK dispute, citing UU 13/2003 Pasal 155 —
+   that article was **deleted** by UU 6/2023 Pasal 81 angka 46. The note was removed.
+5. `sakit` automatically disqualified JKP, but the law excludes only *cacat total tetap*.
+   Disability is now an explicit checkbox; prolonged illness alone does not disqualify.
+
+Also labelled: PKWT compensation tax is an assumption (pesangon rates), and PKWT early-termination
+ganti rugi (Pasal 62) is explicitly excluded from the headline total. Landing copy now says
+"klaster ketenagakerjaan UU Cipta Kerja" instead of implying the whole law is bundled.
+
+**Mobile (390 px):** no horizontal overflow or overlap; menu button works. Existing small
+microcopy/touch-target sizes remain a design debt, not introduced by this PR.
