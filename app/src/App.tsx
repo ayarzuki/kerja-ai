@@ -22,6 +22,7 @@ import Members from "./pages/case/Members";
 import CaseSettings from "./pages/case/CaseSettings";
 import Soon from "./pages/case/Soon";
 import Recordings from "./pages/case/Recordings";
+import PascaPhk from "./pages/PascaPhk";
 
 const SOON: Record<string, any> = {
   ps: {
@@ -185,6 +186,7 @@ export default function App() {
   if (clean === "/arsitektur") return <Architecture />;
   if (clean === "/settings") return <SettingsPage />;
   if (clean === "/admin") return <Admin />;
+  if (clean === "/pasca-phk" || clean === "/phk") return <Shell><PascaPhk /></Shell>;
 
   const caseId = clean.match(/^\/p\/([^/]+)/)?.[1];
   if (caseId) {
@@ -199,6 +201,7 @@ export default function App() {
       if (sub === "/da" || sub === "/an" || sub === "/sd") return <Analysis />;
       if (sub === "/pc") return <SearchPage />;
       if (sub === "/pesangon") return <Pesangon />;
+      if (sub === "/pasca-phk") return <PascaPhk />;
       if (sub === "/dw") return <Drafts />;
       if (sub === "/ar") return <Arguments />;
       if (sub.startsWith("/bs")) return <BedahSaksi />;

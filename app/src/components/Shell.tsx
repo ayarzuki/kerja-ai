@@ -3,7 +3,7 @@ import {
   MessageSquare, FileText, Layers, Clock, Scale, Search, Gavel, Mic, AudioLines, Users,
   FileCheck2, Package, ClipboardList, BookOpen, PenLine, Calculator, Settings as Cog,
   ShieldCheck, LayoutDashboard, Plus, ChevronDown, Sun, Moon, Languages, Command,
-  Menu, KeyRound, Database, CircleHelp, PanelLeftClose,
+  Menu, KeyRound, Database, CircleHelp, PanelLeftClose, LifeBuoy,
 } from "lucide-react";
 import { Link, navigate, usePath } from "../lib/router";
 import { useApp } from "../lib/store";
@@ -35,6 +35,7 @@ const CASE_NAV = [
     { to: "/ar", label: "Argumen", icon: BookOpen },
     { to: "/dw", label: "Draf & surat", icon: PenLine },
     { to: "/pesangon", label: "Kalkulator pesangon", icon: Calculator },
+    { to: "/pasca-phk", label: "Navigator pasca-PHK", icon: LifeBuoy },
   ]},
   { group: "Kelola", items: [
     { to: "/a", label: "Anggota", icon: Users },
@@ -113,7 +114,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <div className="eyebrow">{g.group}</div>
               {g.items.map((it) => {
                 const Icon = it.icon;
-                const to = caseId ? `/p/${caseId}${it.to}` : "/dashboard";
+                const to = caseId ? `/p/${caseId}${it.to}` : it.to === "/pasca-phk" ? "/pasca-phk" : "/dashboard";
                 const on = caseId && (it.to === "" ? sub === "/" : sub.startsWith(it.to));
                 return (
                   <Link key={it.label} to={to} className={`sb-item ${on ? "on" : ""}`} onClick={() => setMobile(false)}>
@@ -128,6 +129,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="eyebrow">Lainnya</div>
             <Link to="/dashboard" className="sb-item"><LayoutDashboard size={14} /> Semua perkara</Link>
             <Link to="/korpus" className="sb-item"><BookOpen size={14} /> Korpus regulasi</Link>
+            <Link to="/pasca-phk" className={`sb-item ${path.startsWith("/pasca-phk") ? "on" : ""}`}><LifeBuoy size={14} /> Navigator pasca-PHK</Link>
             <Link to="/arsitektur" className="sb-item"><Database size={14} /> Arsitektur</Link>
             <Link to="/docs" className="sb-item"><CircleHelp size={14} /> Cara pakai</Link>
           </div>
@@ -196,6 +198,7 @@ function Palette({ onClose }: { onClose: () => void }) {
     ["Dokumen", app.activeCase ? `/p/${app.activeCase.id}/d` : "/dashboard"],
     ["Pemahaman (5 lapis)", app.activeCase ? `/p/${app.activeCase.id}/pm` : "/dashboard"],
     ["Kalkulator pesangon", app.activeCase ? `/p/${app.activeCase.id}/pesangon` : "/dashboard"],
+    ["Navigator pasca-PHK", app.activeCase ? `/p/${app.activeCase.id}/pasca-phk` : "/pasca-phk"],
     ["Draf & surat", app.activeCase ? `/p/${app.activeCase.id}/dw` : "/dashboard"],
     ["Korpus regulasi", "/korpus"],
     ["Arsitektur", "/arsitektur"],
