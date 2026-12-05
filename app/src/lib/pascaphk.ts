@@ -29,7 +29,8 @@ export interface PascaInput {
   years: number;
   months: number;
   masaIur: number; // bulan iuran JKP dalam 24 bulan terakhir
-  iurBerturut: boolean; // ≥ 6 bulan berturut-turut sebelum PHK
+  iurBerturut: boolean; // syarat PP 37/2021 asli; dihapus PP 6/2025 (hanya untuk PHK sebelum 7 Feb 2025)
+  cacatTotal: boolean; // cacat total tetap — dikecualikan dari JKP
   sudahBekerja: boolean;
   saldoJht: number;
   tawaranPerusahaan: number; // 0 = belum ada tawaran
@@ -51,6 +52,7 @@ export const DEFAULT_INPUT: PascaInput = {
   months: 3,
   masaIur: 24,
   iurBerturut: true,
+  cacatTotal: false,
   sudahBekerja: false,
   saldoJht: 18000000,
   tawaranPerusahaan: 0,
@@ -63,6 +65,10 @@ export const DEFAULT_INPUT: PascaInput = {
 export const JKP_CAP = 5_000_000;
 export const JKP_RATE = 0.6;
 export const JKP_MONTHS = 6;
+/** PP 6/2025 (7 Feb 2025) mengubah Pasal 21: 60% × 6 bulan dan menghapus syarat 6 bulan berturut-turut. */
+export const JKP_NEW_FROM = "2025-02-07";
+export const JKP_OLD_RATE_1 = 0.45;
+export const JKP_OLD_RATE_2 = 0.25;
 
 /* --------------------------------------------------------------- pajak */
 
@@ -107,7 +113,6 @@ const JKP_EXCLUDED: Record<string, string> = {
   resign: "Mengundurkan diri tidak termasuk PHK yang dijamin JKP.",
   pensiun: "Memasuki usia pensiun tidak termasuk PHK yang dijamin JKP.",
   meninggal: "Pekerja meninggal dunia — manfaat JKP tidak berlaku.",
-  sakit: "Cacat total tetap dikecualikan dari JKP; cek apakah kondisi Anda termasuk cacat total tetap.",
 };
 
 export interface JkpResult {
@@ -117,22 +122,41 @@ export interface JkpResult {
   monthly: number;
   total: number;
   months: number;
+  rule: string;
+  regime: "pp6-2025" | "pp37-2021";
 }
 
 export function hitungJkp(i: PascaInput): JkpResult {
   const upah = i.upahBpjs > 0 ? i.upahBpjs : i.upahPokok + i.tunjanganTetap;
   const upahDasar = Math.min(Math.max(0, upah), JKP_CAP);
   const excluded = JKP_EXCLUDED[i.reasonId];
+  const phk = parseDate(i.tanggalPhk);
+  // PP 6/2025 berlaku untuk PHK sejak 7 Februari 2025. Untuk PHK sebelumnya,
+  // PP 37/2021 asli masih memakai 45%/25% dan mensyaratkan 6 bulan berturut-turut.
+  const regime: "pp6-2025" | "pp37-2021" =
+    phk && phk.getTime() < new Date(JKP_NEW_FROM + "T00:00:00").getTime() ? "pp37-2021" : "pp6-2025";
   const checks = [
     { ok: i.status !== "pkwt-habis", label: i.status === "pkwt-habis" ? "Kontrak PKWT yang berakhir sesuai jangka waktunya tidak dijamin JKP" : "Jenis hubungan kerja termasuk yang dijamin JKP" },
     { ok: !excluded, label: excluded ?? "Alasan PHK termasuk yang dijamin JKP" },
+    { ok: !i.cacatTotal, label: i.cacatTotal ? "Cacat total tetap dikecualikan dari JKP (PP 6/2025 Pasal 20)" : "Bukan cacat total tetap" },
     { ok: i.masaIur >= 12, label: `Masa iur ${i.masaIur} bulan dalam 24 bulan terakhir (minimal 12)` },
-    { ok: i.iurBerturut, label: "Iuran dibayar minimal 6 bulan berturut-turut sebelum PHK" },
+    ...(regime === "pp37-2021"
+      ? [{ ok: i.iurBerturut, label: "Iuran 6 bulan berturut-turut sebelum PHK (syarat PP 37/2021 asli)" }]
+      : []),
     { ok: !i.sudahBekerja, label: i.sudahBekerja ? "Sudah mendapat pekerjaan baru — hak JKP gugur" : "Belum mendapat pekerjaan baru" },
   ];
   const eligible = checks.every((c) => c.ok);
-  const monthly = eligible ? upahDasar * JKP_RATE : 0;
-  return { eligible, checks, upahDasar, monthly, total: monthly * JKP_MONTHS, months: eligible ? JKP_MONTHS : 0 };
+  const monthly = eligible ? upahDasar * (regime === "pp6-2025" ? JKP_RATE : JKP_OLD_RATE_1) : 0;
+  const total = !eligible
+    ? 0
+    : regime === "pp6-2025"
+      ? upahDasar * JKP_RATE * JKP_MONTHS
+      : upahDasar * (JKP_OLD_RATE_1 * 3 + JKP_OLD_RATE_2 * 3);
+  const rule =
+    regime === "pp6-2025"
+      ? "PP 6/2025 Pasal 21 · 60% × 6 bulan"
+      : "PP 37/2021 asli · 45% × 3 + 25% × 3 bulan";
+  return { eligible, checks, upahDasar, monthly, total, months: eligible ? JKP_MONTHS : 0, rule, regime };
 }
 
 /* ------------------------------------------------------------ tanggal */
@@ -357,7 +381,7 @@ export function pascaText(i: PascaInput, r: PascaResult, lang: "id" | "en" = "id
     "",
     `Pesangon/kompensasi bruto: ${rp(r.pesangonGross)} · PPh 21 final: ${rp(r.pesangonTax.tax)} · bersih: ${rp(r.pesangonNet)}`,
     r.offerGap !== null ? `Selisih tawaran vs hitungan aturan: ${rp(r.offerGap)}` : "",
-    `JKP: ${r.jkp.eligible ? `${rp(r.jkp.monthly)}/bulan × 6 = ${rp(r.jkp.total)}` : "tidak memenuhi syarat"}`,
+    `JKP: ${r.jkp.eligible ? `${r.jkp.rule} = ${rp(r.jkp.total)}` : "tidak memenuhi syarat"}`,
     `JHT bersih: ${rp(r.jhtNet)} (PPh ${rp(r.jhtTax.tax)})`,
     `Total dana bersih: ${rp(r.totalNet)}`,
     `Dana bertahan: ${r.runway.capped ? "≥ 24" : r.runway.months} bulan`,

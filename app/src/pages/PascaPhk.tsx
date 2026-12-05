@@ -60,7 +60,7 @@ export default function PascaPhk() {
           icon={LifeBuoy}
           tone={r.runway.capped || r.runway.months >= 9 ? "ok" : r.runway.months >= 4 ? "warn" : "danger"}
         />
-        <Stat label="JKP per bulan" value={r.jkp.eligible ? rp(r.jkp.monthly) : "—"} hint={r.jkp.eligible ? "60% upah, maks. 6 bulan" : "Belum memenuhi syarat"} icon={Landmark} />
+        <Stat label="JKP per bulan" value={r.jkp.eligible ? rp(r.jkp.monthly) : "—"} hint={r.jkp.eligible ? r.jkp.rule : "Belum memenuhi syarat"} icon={Landmark} />
         <Stat
           label="Tenggat terdekat"
           value={next ? (nextDays === 0 ? "Hari ini" : `${nextDays} hari`) : "—"}
@@ -116,7 +116,10 @@ export default function PascaPhk() {
                 <Field label="Bulan iuran (24 bln terakhir)"><input type="number" min={0} max={24} className="input" value={i.masaIur} onChange={set("masaIur")} /></Field>
                 <Field label="Saldo JHT (lihat di JMO)"><input type="number" min={0} className="input" value={i.saldoJht} onChange={set("saldoJht")} /></Field>
               </div>
-              <label className="check"><input type="checkbox" checked={i.iurBerturut} onChange={set("iurBerturut")} /> Iuran 6 bulan terakhir dibayar berturut-turut</label>
+              {r.jkp.regime === "pp37-2021" && (
+                <label className="check"><input type="checkbox" checked={i.iurBerturut} onChange={set("iurBerturut")} /> Iuran 6 bulan terakhir dibayar berturut-turut <span className="xs dim">(syarat PP 37/2021 untuk PHK sebelum 7 Feb 2025)</span></label>
+              )}
+              <label className="check"><input type="checkbox" checked={i.cacatTotal} onChange={set("cacatTotal")} /> Saya dinyatakan cacat total tetap</label>
               <label className="check"><input type="checkbox" checked={i.sudahBekerja} onChange={set("sudahBekerja")} /> Sudah dapat pekerjaan baru</label>
               <Field label="Nilai yang ditawarkan perusahaan (opsional)" hint="Diisi untuk membandingkan tawaran dengan hitungan aturan.">
                 <input type="number" min={0} className="input" value={i.tawaranPerusahaan} onChange={set("tawaranPerusahaan")} />
@@ -165,7 +168,7 @@ export default function PascaPhk() {
                 <tr>
                   <td>
                     <div style={{ fontWeight: 500, fontSize: 12.5 }}>JKP — uang tunai 6 bulan</div>
-                    <div className="xs gold">PP 6/2025 Pasal 21 · 60% × {rp(r.jkp.upahDasar)}</div>
+                    <div className="xs gold">{r.jkp.rule} · dasar {rp(r.jkp.upahDasar)}</div>
                   </td>
                   <td className="num mono">{rp(r.jkp.total)}</td>
                   <td className="num mono">{rp(0)}</td>
@@ -197,7 +200,12 @@ export default function PascaPhk() {
                 </Notice>
               )}
               {i.status === "pkwt-putus" && (
-                <Notice kind="warn">Kontrak diputus sebelum waktunya: selain uang kompensasi, pihak yang mengakhiri wajib membayar ganti rugi sebesar upah sampai kontrak seharusnya berakhir (UU 13/2003 Pasal 62).</Notice>
+                <Notice kind="warn">Kontrak diputus sebelum waktunya: pihak yang mengakhiri wajib membayar ganti rugi sebesar upah sampai kontrak seharusnya berakhir (UU 13/2003 Pasal 62). Ganti rugi itu <b>belum dihitung</b> di total di atas — tambahkan sendiri sesuai sisa bulan kontrak.</Notice>
+              )}
+              {i.status !== "pkwtt" && (
+                <Notice kind="info">
+                  Pajak atas uang kompensasi PKWT diperlakukan sebagai pesangon di sini — <b>estimasi</b>. Praktik pemotongan bisa berbeda; cocokkan dengan bukti potong PPh 21 dari perusahaan.
+                </Notice>
               )}
               {r.pesangonGross > 50_000_000 && (
                 <p className="xs dim">Pembayaran pesangon yang dipecah dalam lebih dari 2 tahun kalender dikenai lapisan tarif terpisah per tahun — tanyakan opsi ini ke HR bila nilainya besar.</p>
@@ -219,14 +227,14 @@ export default function PascaPhk() {
                     <span className="xs">{c.label}</span>
                   </div>
                 ))}
-                <p className="xs dim">Klaim lewat siapkerja.kemnaker.go.id paling lambat 6 bulan sejak PHK. Manfaat bisa diambil maksimal 3 kali selama usia kerja.</p>
+                <p className="xs dim">Klaim lewat siapkerja.kemnaker.go.id paling lambat 6 bulan sejak PHK (PP 6/2025 Pasal 40).</p>
               </div>
             </div>
             <div className="card">
               <div className="card-hd"><span className="eyebrow">BPJS Kesehatan</span><HeartPulse size={14} className="dim" /></div>
               <div className="card-bd stack-2">
                 <p className="sm">Anda dan keluarga yang didaftarkan perusahaan tetap dijamin <b>6 bulan tanpa iuran</b> sejak PHK.</p>
-                <p className="xs muted">Bawa bukti PHK ke kantor BPJS Kesehatan atau hubungi Care Center 165 bila kartu tampil nonaktif. Jika PHK masih diperselisihkan, iuran tetap dibayar perusahaan dan pekerja sampai ada putusan.</p>
+                <p className="xs muted">Bawa bukti PHK ke kantor BPJS Kesehatan atau hubungi Care Center 165 bila kartu tampil nonaktif. Bila PHK masih diperselisihkan, konfirmasi status kepesertaan Anda ke BPJS Kesehatan.</p>
                 <p className="xs gold">Perpres 82/2018 Pasal 27 jo. Perpres 59/2024</p>
               </div>
             </div>
@@ -276,7 +284,7 @@ export default function PascaPhk() {
           </div>
 
           <Notice kind="warn">
-            Estimasi berdasarkan aturan yang berlaku per Desember 2026 — bukan nasihat hukum, pajak, atau keuangan. Angka akhir bergantung pada data BPJS, PK/PP/PKB, dan hasil perundingan. Konfirmasi ke BPJS Ketenagakerjaan, Disnaker, atau advokat.
+            Estimasi berdasarkan aturan yang berlaku per Desember 2026 (JKP: PP 6/2025 untuk PHK sejak 7 Feb 2025; PHK lebih lama memakai PP 37/2021) — bukan nasihat hukum, pajak, atau keuangan. Angka akhir bergantung pada data BPJS, PK/PP/PKB, dan hasil perundingan. Konfirmasi ke BPJS Ketenagakerjaan, Disnaker, atau advokat.
           </Notice>
         </div>
       </div>
