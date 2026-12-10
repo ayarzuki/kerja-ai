@@ -24,7 +24,7 @@ Served `app/dist` on `127.0.0.1:4173`, navigated with the hash router.
 | Landing renders | H1 "Berkas perkara kerja, dipahami — bukan sekadar dibaca."; dark forest background computed `rgb(15, 41, 28)` |
 | Console errors | none observed during navigation |
 | Dashboard | 1 case card; stats render |
-| Sidebar (case workspace) | 14+ items: Ringkasan, Percakapan, Dokumen, Pemahaman, Kronologi, Analisis, Pencarian, Sidang, Rekaman, Suara & voiceprint, Bedah saksi, Saksi meringankan, Berita acara, Bukti |
+| Sidebar (case workspace) | 5 grup: Ringkasan/berkas, Tanya AI, hak pekerja (pesangon, pasca-PHK), penyelesaian (bipartit, mediasi, PHI, bukti, saksi, rekaman), surat keluar (draf, risalah/PB, checklist) |
 | Chat retrieval | 2 messages; answer produced; **9 citation chips** (6 pasal + 3 dokumen) |
 | Pesangon default | reason efisiensi-cegah → UP 2× upah; changing to pensiun → **Rp21.131.250** (UP 1,75× + 15%) |
 | Korpus | 456 pasal indexed; search "pesangon" returns results; result count 40 |
@@ -162,3 +162,34 @@ ganti rugi (Pasal 62) is explicitly excluded from the headline total. Landing co
 
 **Mobile (390 px):** no horizontal overflow or overlap; menu button works. Existing small
 microcopy/touch-target sizes remain a design debt, not introduced by this PR.
+
+
+## 11. PR #3 review — dispute-resolution workflow redesign
+
+PR from `evilzeda` (`351d58d`, 16 files, +678/−753) based on `66747de`, so it conflicted with
+the #2 merge and review fixes. One conflict (favicon), resolved by keeping the clean 359-byte
+SVG; the PR had reintroduced the C2PA blob.
+
+**What it changes:** new visual system (Plus Jakarta Sans + JetBrains Mono, flatter cards),
+landing copy rewritten around the mediation timeline, and the case nav reorganised from a
+generic 14-item list into the statutory path: **Bipartit → Mediasi Disnaker → Sidang PHI**,
+plus Bukti, Persiapan saksi, Rekaman, Draf/Risalah/Checklist. Four placeholders (`/su`
+voiceprint, `/sm` saksi meringankan, `/t` BAP, `/kd` koreksi data) were removed; `/ba` now
+means Risalah & Perjanjian Bersama. Old direct URLs to those four are aliased to the nearest live page (`/su`→`/r`, `/sm`→`/bs`, `/t`→`/ba`, `/kd`→`/d`) instead of 404.
+
+**Preserved from main:** all #2 legal fixes (JKP regime by PHK date, cacat total flag, Pasal 155
+removal), the "klaster ketenagakerjaan UU Cipta Kerja" qualification in the landing lede, the
+Recordings and Pasca-PHK routes, and the clean favicon.
+
+**Tests after conflict resolution:** `tsc -b && vite build` clean; landing and quick estimate
+(Rp5,5 jt × 4 th, efisiensi → Rp38,5 jt, PP 35/2021 Ps. 43); dashboard, korpus (5 regulasi),
+docs, arsitektur, settings, login, top-level and case pasca-PHK; all case routes incl. `/bp`,
+`/md`, `/ps`, `/bb`, `/bs`, `/r`, `/ba`, `/pt`, `/dw`, `/d`, `/k`, `/da`, `/pc`, `/ar`, `/a`,
+`/ph`; chat retrieval (3 citations); pesangon Rp12.075.000; JKP new regime Rp18.000.000 /
+Rp3.000.000 per month and old regime Rp10.500.000 / Rp2.250.000; zero 404 assets; mobile
+390 px with no horizontal overflow; dark mode contrast intact.
+
+**Legal spot-check of new copy:** bipartit 30 hari kerja (UU 2/2004 Ps. 3), mediasi 30 hari and
+jawaban anjuran 10 hari (Ps. 8–16), putusan PHI 50 hari kerja (Ps. 103), pendaftaran PB di PHI
+(Ps. 7) — all match the statute. The landing JKP teaser uses the current 60% × 6 and labels it
+PP 6/2025; the dated calculator remains the authoritative path for older PHK.

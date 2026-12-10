@@ -155,6 +155,11 @@ export default function App() {
   if (caseId) {
     const sub = clean.slice(`/p/${caseId}`.length) || "/";
     const page = (() => {
+      // Alias rute lama yang dilepas dari navigasi v1.1 — jangan biarkan tautan lama 404.
+      if (sub === "/su") return <Recordings />;
+      if (sub === "/sm") return <BedahSaksi />;
+      if (sub === "/t") return <Soon {...SOON.ba} />;
+      if (sub === "/kd") return <Documents />;
       if (sub === "/") return <CaseOverview />;
       if (sub === "/c" || sub === "/c3") return <ChatPage />;
       if (sub === "/d" || sub.startsWith("/d/")) return <Documents />;

@@ -31,9 +31,9 @@ dengan **sitasi pasal yang bisa dibuka sendiri**. Satu agen menyusun, satu agen 
 | Kalkulator pesangon PP 35/2021 (UP, UPMK, UPH, uang pisah) | ✅ |
 | Navigator pasca-PHK: JKP (PP 6/2025), JHT, PPh 21 final pesangon/JHT, BPJS Kesehatan 6 bulan, lini masa tenggat, daya tahan dana, checklist berkas | ✅ |
 | Draf surat (SP, somasi, gugatan PHI, jawaban, eksepsi, bipartit, resign) | ✅ |
-| Kronologi, pemahaman 5 lapis, analisis, argumen, bedah saksi | ✅ |
+| Peta fakta, kronologi, analisis, argumen, persiapan saksi | ✅ |
 | Rekaman sidang → transkrip lokal (Whisper WASM, timestamp, SRT) | ✅ beta — tanpa diarization |
-| Sidang, voiceprint, berita acara, bukti, BAP | 🧱 kerangka jujur |
+| Bipartit, mediasi Disnaker, sidang PHI, bukti, risalah & Perjanjian Bersama, checklist | 🧱 kerangka jujur |
 
 ## Jalankan
 
