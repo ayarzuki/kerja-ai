@@ -255,7 +255,7 @@ export default function Drafts() {
           <aside className="ws-sub">
             <div className="eyebrow" style={{ padding: "4px 4px 8px" }}>Draf perkara</div>
             {drafts.map((d) => (
-              <button key={d.id} className={`sb-item ${active?.id === d.id ? "on" : ""}`} style={{ color: active?.id === d.id ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: active?.id === d.id ? "hsl(var(--gold)/.1)" : undefined }} onClick={() => setActiveId(d.id)}>
+              <button key={d.id} className={`rail-item ${active?.id === d.id ? "on" : ""}`} style={{ color: active?.id === d.id ? "hsl(var(--gold))" : "hsl(var(--ink-2))", background: active?.id === d.id ? "hsl(var(--gold)/.1)" : undefined }} onClick={() => setActiveId(d.id)}>
                 <PenLine size={13} /><span className="truncate">{d.title}</span>
               </button>
             ))}

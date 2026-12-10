@@ -103,7 +103,7 @@ export default function CaseOverview() {
               <Link to={`/p/${c.id}/d`} className="btn"><UploadCloud size={14} /> Unggah dokumen</Link>
               <Link to={`/p/${c.id}/pesangon`} className="btn"><Calculator size={14} /> Hitung pesangon</Link>
               <Link to={`/p/${c.id}/dw`} className="btn"><PenLine size={14} /> Buat draf surat</Link>
-              <Link to={`/p/${c.id}/bs`} className="btn"><Gavel size={14} /> Bedah saksi</Link>
+              <Link to={`/p/${c.id}/bs`} className="btn"><Gavel size={14} /> Persiapan saksi</Link>
             </div>
           </div>
         </div>

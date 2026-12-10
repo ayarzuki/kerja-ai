@@ -7,11 +7,11 @@ import { searchCorpus } from "../../lib/corpus";
 import { Notice, useLocal } from "../../components/ui";
 
 const LAYERS = [
-  { n: 1, key: "Berkas", en: "Files", color: "158 55% 45%", desc: "PDF/dokumen mentah yang diunggah ke perkara." },
-  { n: 2, key: "Teks", en: "Text", color: "150 50% 55%", desc: "Halaman, paragraf, dan hasil ekstraksi teks per halaman." },
-  { n: 3, key: "Pengetahuan", en: "Knowledge", color: "140 45% 62%", desc: "Pasal dan doktrin yang relevan dengan fakta perkara." },
-  { n: 4, key: "Fakta", en: "Facts", color: "212 60% 58%", desc: "Siapa melakukan apa, di mana, kapan, bagaimana — dengan sumber." },
-  { n: 5, key: "Sintesis", en: "Synthesis", color: "262 55% 62%", desc: "Argumen, celah bukti, dan strategi yang bisa diuji." },
+  { n: 1, key: "Dokumen", desc: "File yang diunggah ke perkara." },
+  { n: 2, key: "Halaman", desc: "Teks hasil ekstraksi per halaman." },
+  { n: 3, key: "Pasal terkait", desc: "Pasal yang relevan, dihitung lokal." },
+  { n: 4, key: "Fakta", desc: "Siapa, apa, kapan — dengan sumber." },
+  { n: 5, key: "Kesimpulan", desc: "Argumen dan celah bukti." },
 ];
 
 interface Facts {
@@ -68,9 +68,9 @@ Keluarkan JSON valid: {"pihak":["..."],"tanggal":[{"tanggal":"YYYY-MM-DD atau te
     <div className="page">
       <div className="page-hd">
         <div>
-          <div className="eyebrow">Pemahaman berkas</div>
-          <h1>Lima lapis pengetahuan</h1>
-          <p className="sub">Setiap fakta menyimpan jejak ke halaman asalnya. Lapisan atas hanya boleh memakai isi lapisan di bawahnya.</p>
+          <div className="eyebrow">Berkas</div>
+          <h1>Peta fakta</h1>
+          <p className="sub">Dari dokumen ke kesimpulan, dan setiap fakta tetap bisa ditelusuri ke halaman asalnya.</p>
         </div>
         <button className="btn primary" onClick={run} disabled={busy}>
           {busy ? "Mengekstrak…" : <><Play size={14} /> Ekstrak fakta</>}
@@ -79,29 +79,19 @@ Keluarkan JSON valid: {"pihak":["..."],"tanggal":[{"tanggal":"YYYY-MM-DD atau te
 
       {err && <div style={{ marginBottom: 12 }}><Notice kind="danger">{err}</Notice></div>}
 
-      <div className="layers">
-        {LAYERS.map((l, i) => {
-          const pct = counts[i] === 0 ? 0 : Math.min(100, 24 + i * 18);
-          return (
-            <div className="layer" key={l.n}>
-              <div className="lv" style={{ background: `hsl(${l.color})` }}>L{l.n}</div>
-              <div style={{ width: 120 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{l.key}</div>
-                <div className="xs dim">{l.en}</div>
-              </div>
-              <div className="grow">
-                <div className="sm">{l.desc}</div>
-                <div className="row" style={{ gap: 8, marginTop: 6 }}>
-                  <div className="bar"><i style={{ width: `${pct}%` }} /></div>
-                  <span className="xs mono dim">{counts[i]}</span>
-                </div>
-              </div>
-              {i === 1 && <Link to={`/p/${caseId}/d`} className="btn sm">Dokumen <ChevronRight size={12} /></Link>}
-              {i === 4 && <Link to={`/p/${caseId}/c`} className="btn sm">Tanya <ChevronRight size={12} /></Link>}
+      <ol className="flow">
+        {LAYERS.map((l, i) => (
+          <li key={l.n} className={counts[i] > 0 ? "done" : ""}>
+            <span className="flow-n">{l.n}</span>
+            <div className="grow">
+              <div className="spread"><b>{l.key}</b><span className="mono sm">{counts[i]}</span></div>
+              <div className="xs dim">{l.desc}</div>
             </div>
-          );
-        })}
-      </div>
+            {i === 0 && <Link to={`/p/${caseId}/d`} className="flow-link" aria-label="Dokumen"><ChevronRight size={14} /></Link>}
+            {i === 4 && <Link to={`/p/${caseId}/c`} className="flow-link" aria-label="Tanya AI"><ChevronRight size={14} /></Link>}
+          </li>
+        ))}
+      </ol>
 
       <div style={{ height: 18 }} />
 
@@ -162,7 +152,7 @@ Keluarkan JSON valid: {"pihak":["..."],"tanggal":[{"tanggal":"YYYY-MM-DD atau te
                 angka, klaim, serta celah bukti — semuanya dengan sumber. Ini satu panggilan model; biayanya kecil tetapi tidak nol.
               </p>
               <p className="xs dim" style={{ marginTop: 6 }}>
-                Lapisan L3 ({relevant.length} pasal relevan) dihitung lokal dari korpus, tanpa memakai token.
+                {relevant.length} pasal terkait dihitung lokal dari korpus, tanpa memakai token.
               </p>
             </div>
           </div>
@@ -170,7 +160,7 @@ Keluarkan JSON valid: {"pihak":["..."],"tanggal":[{"tanggal":"YYYY-MM-DD atau te
       )}
 
       <div style={{ marginTop: 18 }} className="card pad">
-        <div className="row" style={{ marginBottom: 10 }}><Scale size={15} style={{ color: "hsl(var(--gold))" }} /><span className="eyebrow">Pasal yang menyusun L3</span></div>
+        <div className="row" style={{ marginBottom: 10 }}><Scale size={15} style={{ color: "hsl(var(--gold))" }} /><span className="eyebrow">Pasal terkait</span></div>
         <div className="grid-2">
           {relevant.slice(0, 6).map((r) => (
             <Link key={r.article.id} to={`/korpus?q=${encodeURIComponent(r.article.citation)}`} className="stack-1" style={{ display: "block", padding: 8, borderRadius: 8, background: "hsl(var(--card-2)/.5)" }}>
