@@ -134,7 +134,7 @@ Rute lama `/su`, `/sm`, `/t`, `/kd` dialihkan ke halaman terdekat (`/r`, `/bs`, 
 | Penyimpanan | ✅ | State inti di IndexedDB (`keyval-store`); sebagian modul (argumen, saksi, analisis, anggota, fakta, input pasca-PHK) di localStorage per kunci |
 | Tanpa akun/backend/telemetri | ✅ | Tidak ada panggilan ke server aplikasi; hanya provider model yang dipanggil pengguna |
 | Kunci API | ⚠️ | Disimpan apa adanya di browser; tidak dienkripsi |
-| Ekspor/impor workspace | ❌ | Belum ada; pengguna diminta mencetak draf |
+| Ekspor/impor workspace | ✅ | Pengaturan → Cadangan: satu berkas JSON (state IndexedDB + data modul di localStorage, tanpa API key); opsi enkripsi frasa sandi (PBKDF2 + AES-GCM di browser); impor dengan validasi skema, pratinjau jumlah, pilihan gabung (tidak menimpa) atau ganti semua dengan konfirmasi; estimasi kuota penyimpanan dan peringatan bila > 80% |
 | Enkripsi data lokal | ❌ | Belum ada |
 | Reset semua data | ✅ | Menghapus localStorage dan database IndexedDB |
 | Admin perangkat (`/admin`) | ✅ | Jumlah perkara, perkiraan ukuran penyimpanan (hanya localStorage), kesehatan korpus |
