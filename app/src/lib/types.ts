@@ -227,3 +227,28 @@ export interface Checklist {
   items: ChecklistItem[];
   updatedAt: number;
 }
+
+export interface PbButir {
+  id: string;
+  uraian: string;
+  /** Nominal rupiah; 0 bila butir bukan pembayaran. */
+  nominal: number;
+}
+
+export interface PerjanjianBersama {
+  caseId: string;
+  /** Forum tercapainya kesepakatan: bipartit (Pasal 7) atau mediasi, disaksikan mediator (Pasal 13 ayat (1)). */
+  forum: "bipartit" | "mediasi";
+  tempat: string;
+  tanggal: string;
+  pihakPekerja: string;
+  pihakPengusaha: string;
+  mediator: string;
+  pokok: string;
+  butir: PbButir[];
+  tanggalBayar: string;
+  caraBayar: string;
+  /** PHI pada PN di wilayah para pihak mengadakan PB (Pasal 7 ayat (3)). */
+  pengadilan: string;
+  updatedAt: number;
+}

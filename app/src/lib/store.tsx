@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Bipartit, Case, Checklist, Mediasi, Pembuktian, Phi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
+import type { Bipartit, Case, Checklist, Mediasi, Pembuktian, PerjanjianBersama, Phi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
 
@@ -14,6 +14,7 @@ interface State {
   phi: Phi[];
   pembuktian: Pembuktian[];
   checklists: Checklist[];
+  perjanjian: PerjanjianBersama[];
   activeCaseId: string | null;
   settings: Settings;
   hydrated: boolean;
@@ -30,6 +31,7 @@ const EMPTY: State = {
   phi: [],
   pembuktian: [],
   checklists: [],
+  perjanjian: [],
   activeCaseId: null,
   settings: DEFAULT_SETTINGS,
   hydrated: false,
@@ -130,6 +132,7 @@ interface Ctx extends State {
   savePhi: (p: Omit<Phi, "updatedAt">) => void;
   savePembuktian: (p: Omit<Pembuktian, "updatedAt">) => void;
   saveChecklist: (c: Omit<Checklist, "updatedAt">) => void;
+  savePerjanjian: (p: Omit<PerjanjianBersama, "updatedAt">) => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
@@ -219,6 +222,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           phi: s.phi.filter((p) => p.caseId !== id),
           pembuktian: s.pembuktian.filter((p) => p.caseId !== id),
           checklists: s.checklists.filter((c) => c.caseId !== id),
+          perjanjian: s.perjanjian.filter((p) => p.caseId !== id),
           activeCaseId: s.activeCaseId === id ? null : s.activeCaseId,
         })),
       setActiveCase: (id) => patch({ activeCaseId: id }),
@@ -267,6 +271,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           checklists: [...s.checklists.filter((x) => x.caseId !== c.caseId), { ...c, updatedAt: Date.now() }],
+        })),
+      savePerjanjian: (p) =>
+        setState((s) => ({
+          ...s,
+          perjanjian: [...s.perjanjian.filter((x) => x.caseId !== p.caseId), { ...p, updatedAt: Date.now() }],
         })),
       reset: () => {
         setState(seed());
