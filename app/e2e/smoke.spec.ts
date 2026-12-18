@@ -226,3 +226,34 @@ test("Checklist: centang per tahap dan langkah tambahan, bertahan setelah reload
   await page.goto(`/#${base}`);
   await expect(page.getByTestId("overview-checklist")).toContainText("1/16");
 });
+
+test("Risalah & PB: butir dari kalkulator, draf PB, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/ba`);
+  await expect(page.getByRole("heading", { name: "Risalah & Perjanjian Bersama", exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Dari kalkulator" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Alasan PHK").selectOption("efisiensi-cegah");
+  await dialog.getByLabel("Upah pokok").fill("5000000");
+  await dialog.getByLabel("Masa kerja tahun").fill("4");
+  await dialog.getByRole("button", { name: "Tambahkan butir" }).click();
+
+  await expect(page.getByTestId("ba-butir")).toHaveCount(2);
+  await expect(page.getByTestId("ba-total")).toContainText("35.000.000");
+
+  await page.getByLabel("Tempat PB").fill("Bekasi");
+  await page.getByLabel("PHI tempat pendaftaran").fill("PHI pada PN Bandung");
+  await expect(page.getByTestId("ba-pb")).toContainText("PERJANJIAN BERSAMA");
+  await expect(page.getByTestId("ba-pb")).toContainText("PHI pada PN Bandung");
+  await expect(page.getByTestId("ba-pb")).toContainText("Pasal 7");
+
+  await page.getByRole("button", { name: /Pendaftaran/ }).click();
+  await expect(page.getByTestId("ba-langkah")).toHaveCount(4);
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.getByTestId("ba-butir")).toHaveCount(2);
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-pb")).toContainText("2 butir");
+});

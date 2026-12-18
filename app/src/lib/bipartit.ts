@@ -51,7 +51,7 @@ export function bipartitCountdown(b: Pick<Bipartit, "meetings">, today: string):
   return start ? countdown(start, BIPARTIT_HARI_KERJA, today) : null;
 }
 
-function tgl(iso: string): string {
+export function tgl(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return iso || "…";
   const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];

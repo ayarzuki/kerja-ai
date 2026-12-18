@@ -70,6 +70,8 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 | Anjuran ditolak → gugatan ke PHI; gugatan wajib dilampiri risalah mediasi/konsiliasi | UU 2/2004 Pasal 14, Pasal 83 ayat (1) | ✅ |
 | Mediator selesai paling lambat 30 hari kerja sejak pelimpahan | UU 2/2004 Pasal 15 | ✅ (diuji) |
 | Pihak yang diminta keterangan oleh mediator wajib memberikannya, termasuk memperlihatkan surat | UU 2/2004 Pasal 12 ayat (1) | ✅ (checklist `/pt`) |
+| Perjanjian Bersama mengikat dan wajib didaftarkan ke PHI di wilayah para pihak mengadakan PB; akta bukti pendaftaran; permohonan eksekusi bila tidak dilaksanakan | UU 2/2004 Pasal 7 ayat (1)–(6) | ✅ (`/ba`, `lib/perjanjian.ts`) |
+| PB hasil mediasi ditandatangani para pihak, disaksikan mediator, dan didaftar ke PHI | UU 2/2004 Pasal 13 ayat (1) | ✅ (`/ba`) |
 | Gugatan ke PHI di PN yang daerah hukumnya meliputi tempat pekerja bekerja | UU 2/2004 Pasal 81 | ✅ |
 | Sidang pertama paling lambat 7 hari kerja sejak penetapan majelis | UU 2/2004 Pasal 89 ayat (1) | ✅ (`lib/phi.ts`, diuji) |
 | Putusan PHI paling lambat 50 hari kerja sejak sidang pertama | UU 2/2004 Pasal 103 | ✅ (diuji) |
@@ -89,3 +91,4 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 - **18 Des 2026** — Modul mediasi: tenggat Pasal 10, 13 ayat (2), dan 15 ditambahkan ke register.
 - **18 Des 2026** — Modul PHI: tenggat Pasal 89, 103, dan 110 ditambahkan ke register.
 - **18 Des 2026** — Checklist per tahap: setiap dasar pasal di templat (`lib/checklist.ts`) diuji ada di korpus; PP 35/2021 Pasal 37 dan UU 2/2004 Pasal 12 ditambahkan ke register. Saran jenis bukti di halaman Bukti adalah pengingat praktis, bukan syarat hukum.
+- **18 Des 2026** — Risalah & PB: klausul PB dan langkah pendaftaran hanya mengutip UU 2/2004 Pasal 7, 13 ayat (1), dan 83 ayat (1) dari korpus. Syarat berkas pendaftaran tiap PHI tidak dicantumkan karena berbeda per pengadilan; pengguna diarahkan bertanya ke kepaniteraan.

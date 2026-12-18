@@ -12,6 +12,7 @@ import { MEDIASI_STATUS, nextMediasiDeadline } from "../../lib/mediasi";
 import { PHI_STATUS, nextPhiDeadline } from "../../lib/phi";
 import { matriks } from "../../lib/bukti";
 import { progress } from "../../lib/checklist";
+import { pbKurang, rupiah, totalPb } from "../../lib/perjanjian";
 
 export default function CaseOverview() {
   const app = useApp();
@@ -47,6 +48,8 @@ export default function CaseOverview() {
   const bbCelah = bb ? matriks(bb).filter((r) => r.celah).length : 0;
   const pt = app.checklists.find((x) => x.caseId === c.id);
   const ptPr = pt ? progress(pt.items) : null;
+  const pb = app.perjanjian.find((x) => x.caseId === c.id);
+  const pbMiss = pb ? pbKurang(pb).length : 0;
 
   return (
     <div className="page">
@@ -114,7 +117,7 @@ export default function CaseOverview() {
         </Link>
       )}
 
-      {(bb || ptPr) && (
+      {(bb || ptPr || pb) && (
         <div className="grid-2" style={{ marginBottom: 18 }}>
           {bb && (
             <Link to={`/p/${c.id}/bb`} className="card pad hover" style={{ display: "block" }} data-testid="overview-bukti">
@@ -126,6 +129,12 @@ export default function CaseOverview() {
             <Link to={`/p/${c.id}/pt`} className="card pad hover" style={{ display: "block" }} data-testid="overview-checklist">
               <div className="spread"><span className="eyebrow">Checklist</span><span className="badge">{ptPr.done}/{ptPr.total}</span></div>
               <p className="sm" style={{ marginTop: 6 }}>{ptPr.total - ptPr.done} langkah belum selesai</p>
+            </Link>
+          )}
+          {pb && (
+            <Link to={`/p/${c.id}/ba`} className="card pad hover" style={{ display: "block" }} data-testid="overview-pb">
+              <div className="spread"><span className="eyebrow">Perjanjian Bersama</span>{pbMiss > 0 ? <span className="badge warn">{pbMiss} kosong</span> : <span className="badge ok">siap ditandatangani</span>}</div>
+              <p className="sm" style={{ marginTop: 6 }}>{pb.butir.length} butir · {rupiah(totalPb(pb.butir))}</p>
             </Link>
           )}
         </div>
