@@ -1,0 +1,77 @@
+import { expect, test, type Page } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+
+const fixture = (name: string) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+
+/** Buka perkara demo dari dashboard dan kembalikan base path-nya, mis. "/p/case_abc". */
+async function openDemoCase(page: Page): Promise<string> {
+  await page.goto("/#/dashboard");
+  await expect(page.getByRole("heading", { name: "Semua perkara" })).toBeVisible();
+  await page.getByText("PHK Budi Santoso", { exact: false }).first().click();
+  await expect(page).toHaveURL(/#\/p\/[^/]+/);
+  const m = page.url().match(/#(\/p\/[^/?]+)/);
+  expect(m).not.toBeNull();
+  return m![1];
+}
+
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  (page as any)._errors = errors;
+});
+
+test.afterEach(async ({ page }) => {
+  expect((page as any)._errors as string[], "tidak ada error JS di halaman").toEqual([]);
+});
+
+test("landing tampil", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1").first()).toBeVisible();
+  await expect(page).toHaveTitle(/Kerja AI/);
+});
+
+test("dashboard menampilkan perkara demo", async ({ page }) => {
+  await openDemoCase(page);
+});
+
+test("pasca-PHK: rezim JKP mengikuti tanggal PHK", async ({ page }) => {
+  await page.goto("/#/pasca-phk");
+  await expect(page.getByRole("heading", { name: "Navigator pasca-PHK" })).toBeVisible();
+  const tanggal = page.locator('input[type="date"]').first();
+  await tanggal.fill("2025-06-01");
+  await expect(page.getByText("PP 6/2025 Pasal 21 · 60% × 6 bulan").first()).toBeVisible();
+  await tanggal.fill("2024-12-01");
+  await expect(page.getByText("PP 37/2021 asli · 45% × 3 + 25% × 3 bulan").first()).toBeVisible();
+});
+
+test("chat tanpa API key tetap menghasilkan sitasi", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/c`);
+  const box = page.getByPlaceholder(/Mode retrieval/);
+  await box.fill("pesangon efisiensi mencegah kerugian");
+  await box.press("Enter");
+  await expect(page.locator(".msg.assistant .cite").first()).toBeVisible();
+});
+
+test("unggah dokumen teks", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/d`);
+  await page.locator('input[type="file"]').setInputFiles(fixture("surat-phk.txt"));
+  await expect(page.getByText("surat-phk.txt").first()).toBeVisible();
+});
+
+test("rute penyelesaian dan alias lama tidak 404", async ({ page }) => {
+  const base = await openDemoCase(page);
+  for (const sub of ["/bp", "/md", "/ps", "/bb", "/ba", "/pt", "/su", "/sm", "/t", "/kd", "/c3"]) {
+    await page.goto(`/#${base}${sub}`);
+    await expect(page.getByText("Halaman tidak ditemukan"), sub).toHaveCount(0);
+    await expect(page.locator("h1").first(), sub).toBeVisible();
+  }
+});
+
+test("unggah PDF berlapis teks", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/d`);
+  await page.locator('input[type="file"]').setInputFiles(fixture("pkwt-contoh.pdf"));
+  await expect(page.getByText("pkwt-contoh.pdf").first()).toBeVisible({ timeout: 15_000 });
+});

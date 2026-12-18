@@ -1,0 +1,101 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`korpus > snapshot pencarian: PKWT jangka waktu 1`] = `
+[
+  "PP 35/2021 Pasal 8",
+  "PP 35/2021 Pasal 9",
+  "PP 35/2021 Pasal 15",
+  "PP 35/2021 Pasal 4",
+  "PP 35/2021 Pasal 13",
+]
+`;
+
+exports[`korpus > snapshot pencarian: anjuran mediator 1`] = `
+[
+  "UU 2/2004 Pasal 13",
+  "UU 2/2004 Pasal 23",
+  "UU 2/2004 Pasal 12",
+  "UU 2/2004 Pasal 8",
+  "UU 2/2004 Pasal 24",
+]
+`;
+
+exports[`korpus > snapshot pencarian: bipartit 30 hari kerja 1`] = `
+[
+  "UU 2/2004 Pasal 3",
+  "UU 2/2004 Pasal 1",
+  "PP 35/2021 Pasal 39",
+  "UU 2/2004 Pasal 4",
+  "UU 13/2003 Pasal 106",
+]
+`;
+
+exports[`korpus > snapshot pencarian: mangkir 5 hari 1`] = `
+[
+  "PP 35/2021 Pasal 51",
+  "UU 13/2003 Pasal 168",
+  "UU 2/2004 Pasal 93",
+  "UU 2/2004 Pasal 43",
+  "PP 35/2021 Pasal 10",
+]
+`;
+
+exports[`korpus > snapshot pencarian: perjanjian bersama didaftarkan 1`] = `
+[
+  "UU 2/2004 Pasal 7",
+  "UU 2/2004 Pasal 23",
+  "UU 2/2004 Pasal 13",
+  "UU 13/2003 Pasal 132",
+  "UU 13/2003 Pasal 133",
+]
+`;
+
+exports[`korpus > snapshot pencarian: pesangon efisiensi 1`] = `
+[
+  "PP 35/2021 Pasal 43",
+  "UU 13/2003 Pasal 164",
+  "PP 35/2021 Pasal 44",
+  "PP 35/2021 Pasal 46",
+  "PP 35/2021 Pasal 59",
+]
+`;
+
+exports[`korpus > snapshot pencarian: putusan 50 hari kerja 1`] = `
+[
+  "UU 2/2004 Pasal 103",
+  "UU 2/2004 Pasal 50",
+  "UU 2/2004 Pasal 106",
+  "UU 2/2004 Pasal 107",
+  "UU 2/2004 Pasal 52",
+]
+`;
+
+exports[`korpus > snapshot pencarian: surat peringatan 1`] = `
+[
+  "PP 35/2021 Pasal 52",
+  "UU 13/2003 Pasal 161",
+  "UU 2/2004 Pasal 80",
+  "UU 2/2004 Pasal 95",
+  "PP 35/2021 Pasal 36",
+]
+`;
+
+exports[`korpus > snapshot pencarian: uang penghargaan masa kerja 1`] = `
+[
+  "UU 13/2003 Pasal 156",
+  "PP 35/2021 Pasal 58",
+  "PP 35/2021 Pasal 43",
+  "PP 35/2021 Pasal 42",
+  "PP 35/2021 Pasal 46",
+]
+`;
+
+exports[`korpus > snapshot pencarian: upah lembur 1`] = `
+[
+  "UU 13/2003 Pasal 78",
+  "UU 6/2023 Pasal 81 angka 24",
+  "PP 35/2021 Pasal 31",
+  "PP 35/2021 Pasal 27",
+  "PP 35/2021 Pasal 34",
+]
+`;
