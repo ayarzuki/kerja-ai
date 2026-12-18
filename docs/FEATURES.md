@@ -107,14 +107,14 @@ Legenda: ✅ berjalan · 🧪 beta · 🧱 kerangka jujur (belum fungsional) · 
 | Bipartit (`/bp`) | ✅ | Para pihak, pokok masalah, log pertemuan, hitung mundur 30 hari kerja (UU 2/2004 Pasal 3), status dan langkah lanjut, risalah isi minimum Pasal 6 → Draf; tanpa API key |
 | Mediasi (`/md`) | ✅ | Pencatatan, pelimpahan, sidang, anjuran dan jawaban; tenggat UU 2/2004 Pasal 10, 13 ayat (2) huruf b–e, 15; "dianggap menolak" bila lewat; tanpa API key |
 | Sidang PHI (`/ps`) | ✅ | Data perkara, sidang per agenda dengan tautan transkrip, putusan; tenggat UU 2/2004 Pasal 89, 103, 110 (hadir/tidak hadir); peringatan risalah mediasi (Pasal 83); tanpa API key |
+| Bukti (`/bb`) | ✅ | Katalog bukti P/T (jenis, asal, dokumen dan halaman, status ada/perlu salinan/sengketa); matriks bukti × klaim dengan penanda celah; salin dan cetak daftar bukti; tanpa API key |
+| Checklist (`/pt`) | ✅ | Templat per tahap (PHK, bipartit, mediasi, PHI) dengan dasar pasal dari korpus; centang, penanggung jawab, tenggat manual atau otomatis dari modul tahap; langkah tambahan; salin dan cetak |
 
 ### Modul penyelesaian yang masih kerangka
 
 | Rute | Modul | Status | Catatan |
 |---|---|---|---|
-| `/bb` | Bukti | 🧱 | Rencana katalog bukti dan matriks |
 | `/ba` | Risalah & Perjanjian Bersama | 🧱 | Rencana templat dan pendaftaran |
-| `/pt` | Checklist | 🧱 | Rencana checklist per tahap |
 
 Rute lama `/su`, `/sm`, `/t`, `/kd` dialihkan ke halaman terdekat (`/r`, `/bs`, `/ba`, `/d`).
 

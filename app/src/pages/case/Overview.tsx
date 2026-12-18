@@ -10,6 +10,8 @@ import { BIPARTIT_STATUS, bipartitCountdown } from "../../lib/bipartit";
 import { todayISO } from "../../lib/workdays";
 import { MEDIASI_STATUS, nextMediasiDeadline } from "../../lib/mediasi";
 import { PHI_STATUS, nextPhiDeadline } from "../../lib/phi";
+import { matriks } from "../../lib/bukti";
+import { progress } from "../../lib/checklist";
 
 export default function CaseOverview() {
   const app = useApp();
@@ -41,6 +43,10 @@ export default function CaseOverview() {
   const mdNext = md ? nextMediasiDeadline(md, todayISO()) : null;
   const ps = app.phi.find((p) => p.caseId === c.id);
   const psNext = ps ? nextPhiDeadline(ps, todayISO()) : null;
+  const bb = app.pembuktian.find((p) => p.caseId === c.id);
+  const bbCelah = bb ? matriks(bb).filter((r) => r.celah).length : 0;
+  const pt = app.checklists.find((x) => x.caseId === c.id);
+  const ptPr = pt ? progress(pt.items) : null;
 
   return (
     <div className="page">
@@ -106,6 +112,23 @@ export default function CaseOverview() {
             {psNext && ` · ${psNext.label}: ${psNext.cd.deadline} (${psNext.cd.left < 0 ? `lewat ${-psNext.cd.left} hari kerja` : `${psNext.cd.left} hari kerja lagi`})`}
           </p>
         </Link>
+      )}
+
+      {(bb || ptPr) && (
+        <div className="grid-2" style={{ marginBottom: 18 }}>
+          {bb && (
+            <Link to={`/p/${c.id}/bb`} className="card pad hover" style={{ display: "block" }} data-testid="overview-bukti">
+              <div className="spread"><span className="eyebrow">Bukti</span>{bbCelah > 0 ? <span className="badge warn">{bbCelah} celah</span> : <span className="badge ok">lengkap</span>}</div>
+              <p className="sm" style={{ marginTop: 6 }}>{bb.bukti.length} bukti · {bb.klaim.length} klaim</p>
+            </Link>
+          )}
+          {pt && ptPr && (
+            <Link to={`/p/${c.id}/pt`} className="card pad hover" style={{ display: "block" }} data-testid="overview-checklist">
+              <div className="spread"><span className="eyebrow">Checklist</span><span className="badge">{ptPr.done}/{ptPr.total}</span></div>
+              <p className="sm" style={{ marginTop: 6 }}>{ptPr.total - ptPr.done} langkah belum selesai</p>
+            </Link>
+          )}
+        </div>
       )}
 
       <div className="grid-2">

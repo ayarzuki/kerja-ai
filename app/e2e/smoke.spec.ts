@@ -175,3 +175,54 @@ test("PHI: tenggat putusan dan kasasi, bertahan setelah reload", async ({ page }
   await page.goto(`/#${base}`);
   await expect(page.getByTestId("overview-phi")).toContainText("Sudah diputus");
 });
+
+test("Bukti: katalog, matriks celah, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/bb`);
+  await expect(page.getByRole("heading", { name: "Bukti", exact: true })).toBeVisible();
+  await expect(page.getByTestId("bb-celah")).toContainText("4 klaim tanpa bukti kuat");
+
+  await page.getByRole("button", { name: "Bukti", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Uraian bukti").fill("PKWT No. 017");
+  await dialog.getByLabel("Dokumen bukti").selectOption({ label: "PKWT_Budi_Santoso.pdf" });
+  await dialog.getByLabel("Halaman bukti").fill("2");
+  await dialog.getByLabel("Klaim Status hubungan kerja (PKWT/PKWTT)").check();
+  await dialog.getByRole("button", { name: "Simpan bukti" }).click();
+
+  await expect(page.getByTestId("bb-bukti")).toHaveCount(1);
+  await expect(page.getByTestId("bb-bukti")).toContainText("P-1");
+  await expect(page.getByTestId("bb-bukti")).toContainText("hal. 2");
+  await expect(page.getByTestId("bb-celah")).toContainText("3 klaim tanpa bukti kuat");
+
+  await page.getByLabel("Klaim baru").fill("Upah lembur");
+  await page.getByRole("button", { name: "Tambah klaim" }).click();
+  await expect(page.getByTestId("bb-klaim")).toHaveCount(5);
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.getByTestId("bb-bukti")).toHaveCount(1);
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-bukti")).toContainText("1 bukti");
+});
+
+test("Checklist: centang per tahap dan langkah tambahan, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/pt`);
+  await expect(page.getByRole("heading", { name: "Checklist", exact: true })).toBeVisible();
+  await expect(page.getByTestId("pt-progress-phk")).toHaveText("0/4");
+
+  await page.getByLabel("Surat pemberitahuan PHK (maksud dan alasan) diterima atau disampaikan", { exact: true }).check();
+  await expect(page.getByTestId("pt-progress-phk")).toHaveText("1/4");
+
+  await page.getByLabel("Langkah baru Bipartit").fill("Undangan bipartit dikirim lewat surat tercatat");
+  await page.getByRole("button", { name: "Tambah langkah Bipartit" }).click();
+  await expect(page.getByTestId("pt-progress-bipartit")).toHaveText("0/4");
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.getByTestId("pt-progress-phk")).toHaveText("1/4");
+  await expect(page.getByTestId("pt-tahap-bipartit")).toContainText("Undangan bipartit dikirim");
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-checklist")).toContainText("1/16");
+});

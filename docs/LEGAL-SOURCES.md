@@ -56,6 +56,7 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 | JKN tetap aktif paling lama 6 bulan sejak PHK tanpa iuran | Perpres 82/2018 Pasal 27 ayat (1) jo. Perpres 59/2024 | ✅ |
 | Bukti PHK untuk JKN: tanda terima laporan PHK Disnaker, PB atau akta pendaftaran PB, atau putusan PHI inkracht; disampaikan ke BPJS Kesehatan | Perpres 82/2018 Pasal 27 ayat (2), (2a) jo. Perpres 59/2024 | ✅ (ditambahkan ke teks navigator di PR ini) |
 | Selama perselisihan berjalan, iuran JKN tetap dibayar sampai putusan berkekuatan hukum tetap | Perpres 82/2018 Pasal 27 ayat (3) jo. Perpres 59/2024 | ✅ (ditambahkan ke teks navigator di PR ini) |
+| Surat pemberitahuan PHK (maksud dan alasan) paling lama 14 hari kerja sebelum PHK | PP 35/2021 Pasal 37 ayat (2), (3) | ✅ (checklist `/pt`, diuji ada di korpus) |
 | Surat penolakan PHK paling lama 7 hari kerja | PP 35/2021 Pasal 39 ayat (1) | ✅ |
 | Bipartit paling lama 30 hari kerja | UU 2/2004 Pasal 3 ayat (2), (3) | ✅ |
 | Bipartit gagal → dicatatkan ke instansi ketenagakerjaan dengan bukti upaya bipartit | UU 2/2004 Pasal 4 ayat (1) | ✅ |
@@ -68,6 +69,7 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 | Anjuran disetujui → PB selesai paling lambat 3 hari kerja | UU 2/2004 Pasal 13 ayat (2) huruf e | ✅ (diuji) |
 | Anjuran ditolak → gugatan ke PHI; gugatan wajib dilampiri risalah mediasi/konsiliasi | UU 2/2004 Pasal 14, Pasal 83 ayat (1) | ✅ |
 | Mediator selesai paling lambat 30 hari kerja sejak pelimpahan | UU 2/2004 Pasal 15 | ✅ (diuji) |
+| Pihak yang diminta keterangan oleh mediator wajib memberikannya, termasuk memperlihatkan surat | UU 2/2004 Pasal 12 ayat (1) | ✅ (checklist `/pt`) |
 | Gugatan ke PHI di PN yang daerah hukumnya meliputi tempat pekerja bekerja | UU 2/2004 Pasal 81 | ✅ |
 | Sidang pertama paling lambat 7 hari kerja sejak penetapan majelis | UU 2/2004 Pasal 89 ayat (1) | ✅ (`lib/phi.ts`, diuji) |
 | Putusan PHI paling lambat 50 hari kerja sejak sidang pertama | UU 2/2004 Pasal 103 | ✅ (diuji) |
@@ -86,3 +88,4 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 - **18 Des 2026** — Modul bipartit: tenggat 30 hari kerja, status, dan risalah Pasal 6 ditambahkan ke register.
 - **18 Des 2026** — Modul mediasi: tenggat Pasal 10, 13 ayat (2), dan 15 ditambahkan ke register.
 - **18 Des 2026** — Modul PHI: tenggat Pasal 89, 103, dan 110 ditambahkan ke register.
+- **18 Des 2026** — Checklist per tahap: setiap dasar pasal di templat (`lib/checklist.ts`) diuji ada di korpus; PP 35/2021 Pasal 37 dan UU 2/2004 Pasal 12 ditambahkan ke register. Saran jenis bukti di halaman Bukti adalah pengingat praktis, bukan syarat hukum.

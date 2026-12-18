@@ -32,6 +32,8 @@ const PascaPhk = lazy(() => import("./pages/PascaPhk"));
 const Bipartit = lazy(() => import("./pages/case/Bipartit"));
 const Mediasi = lazy(() => import("./pages/case/Mediasi"));
 const Phi = lazy(() => import("./pages/case/Phi"));
+const Bukti = lazy(() => import("./pages/case/Bukti"));
+const Checklist = lazy(() => import("./pages/case/Checklist"));
 
 function Loading() {
   return <div className="page narrow" aria-busy="true"><p className="sm dim">Memuat…</p></div>;
@@ -59,42 +61,6 @@ const SOON: Record<string, any> = {
       { field: "isi", type: "markdown", note: "Kesepakatan dan nominal" },
     ],
     href: { label: "Buka draf", to: "dw" },
-  },
-  bb: {
-    title: "Bukti",
-    eyebrow: "Pembuktian",
-    blurb: "Daftar bukti dengan keterkaitan ke klaim dan pasal.",
-    planned: [
-      "Katalog bukti (P-1, P-2, …) dengan jenis dan asal",
-      "Matriks bukti × hak yang dituntut (upah, pesangon, status PKWTT)",
-      "Penanda bukti yang masih kurang: slip gaji, absensi, PKWT",
-      "Ekspor daftar bukti untuk persidangan",
-    ],
-    basis: "Penilaian bukti di PHI mengikuti hukum acara perdata.",
-    schema: [
-      { field: "kode", type: "string", note: "P-1, T-1, dst." },
-      { field: "klaim[]", type: "array", note: "Hak yang didukung" },
-      { field: "status", type: "enum", note: "ada | perlu salinan | sengketa" },
-    ],
-    href: { label: "Lihat analisis", to: "da" },
-  },
-  pt: {
-    title: "Checklist",
-    eyebrow: "Kesiapan",
-    blurb: "Daftar periksa berkas dan langkah per tahap penyelesaian perselisihan.",
-    planned: [
-      "Checklist per tahap: PHK, bipartit, mediasi, gugatan, pembuktian, putusan",
-      "Penanda dokumen wajib yang belum ada",
-      "Tenggat dan penanggung jawab",
-      "Ekspor checklist ke PDF",
-    ],
-    basis: "Urutan bipartit → mediasi/konsiliasi/arbitrase → PHI mengikuti UU 2/2004.",
-    schema: [
-      { field: "tahap", type: "enum", note: "phk | bipartit | mediasi | phi" },
-      { field: "item", type: "string", note: "Syarat/dokumen" },
-      { field: "status", type: "enum", note: "belum | proses | selesai" },
-    ],
-    href: { label: "Buka kronologi", to: "k" },
   },
 };
 
@@ -143,6 +109,8 @@ function Routes() {
       if (sub === "/bp") return <Bipartit />;
       if (sub === "/md") return <Mediasi />;
       if (sub === "/ps") return <Phi />;
+      if (sub === "/bb") return <Bukti />;
+      if (sub === "/pt") return <Checklist />;
       if (sub === "/a") return <Members />;
       if (sub === "/ph") return <CaseSettings />;
       const key = sub.split("/")[1] || "";
