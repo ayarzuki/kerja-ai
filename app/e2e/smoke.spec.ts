@@ -257,3 +257,38 @@ test("Risalah & PB: butir dari kalkulator, draf PB, bertahan setelah reload", as
   await page.goto(`/#${base}`);
   await expect(page.getByTestId("overview-pb")).toContainText("2 butir");
 });
+
+test("Cadangan: ekspor lalu impor ke browser bersih menghasilkan data yang sama", async ({ page, browser }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/pt`);
+  await page.getByLabel("Langkah baru Bipartit").fill("Langkah uji cadangan");
+  await page.getByRole("button", { name: "Tambah langkah Bipartit" }).click();
+  await page.evaluate(() => localStorage.setItem("kerja/facts/uji-cadangan", JSON.stringify({ catatan: "fakta uji" })));
+  await page.waitForTimeout(600);
+
+  await page.goto("/#/settings");
+  await expect(page.getByTestId("backup-card")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Ekspor cadangan" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^kerja-ai-cadangan-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await download.path();
+
+  const ctx = await browser.newContext({ baseURL: "http://localhost:4173" });
+  const fresh = await ctx.newPage();
+  const errors: string[] = [];
+  fresh.on("pageerror", (e) => errors.push(String(e)));
+  await fresh.goto("/#/settings");
+  await expect(fresh.getByTestId("backup-card")).toBeVisible();
+  await fresh.locator('input[type=file][aria-label="Berkas cadangan"]').setInputFiles(file);
+  await expect(fresh.getByTestId("backup-preview")).toContainText("Perkara");
+  await fresh.getByRole("button", { name: "Ganti semua" }).click();
+  await fresh.getByRole("dialog").getByRole("button", { name: "Ganti sekarang" }).click();
+  await fresh.waitForTimeout(600);
+
+  await fresh.goto(`/#${base}/pt`);
+  await expect(fresh.getByTestId("pt-tahap-bipartit")).toContainText("Langkah uji cadangan");
+  await fresh.reload();
+  await expect(fresh.getByTestId("pt-tahap-bipartit")).toContainText("Langkah uji cadangan");
+  expect(await fresh.evaluate(() => localStorage.getItem("kerja/facts/uji-cadangan"))).toContain("fakta uji");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});

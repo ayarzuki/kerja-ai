@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Bipartit, Case, Checklist, Mediasi, Pembuktian, PerjanjianBersama, Phi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
+import type { WorkspaceData } from "./backup";
 
 interface State {
   cases: Case[];
@@ -133,6 +134,7 @@ interface Ctx extends State {
   savePembuktian: (p: Omit<Pembuktian, "updatedAt">) => void;
   saveChecklist: (c: Omit<Checklist, "updatedAt">) => void;
   savePerjanjian: (p: Omit<PerjanjianBersama, "updatedAt">) => void;
+  replaceWorkspace: (w: WorkspaceData) => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
@@ -277,6 +279,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...s,
           perjanjian: [...s.perjanjian.filter((x) => x.caseId !== p.caseId), { ...p, updatedAt: Date.now() }],
         })),
+      replaceWorkspace: (w) => setState({ ...EMPTY, ...w, settings: { ...DEFAULT_SETTINGS, ...w.settings }, hydrated: true }),
       reset: () => {
         setState(seed());
         toast("Data lokal direset ke perkara demo.");

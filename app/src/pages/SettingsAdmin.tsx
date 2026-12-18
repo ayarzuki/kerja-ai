@@ -4,6 +4,7 @@ import { useApp } from "../lib/store";
 import { CORPUS_META, CORPUS_LABEL, LEGAL_SOURCES_URL, LEGAL_SOURCES_VERIFIED, regulations } from "../lib/corpus";
 import { PROVIDERS } from "../lib/ai";
 import { Notice } from "../components/ui";
+import { BackupCard } from "../components/BackupCard";
 import { useEffect, useState } from "react";
 import { Confirm } from "../components/ui";
 
@@ -77,9 +78,11 @@ export function SettingsPage() {
             <Stat label="Sumber korpus" value={`${CORPUS_META.pasal} + ${CORPUS_META.briefs}`} />
           </div>
           <div className="card-ft">
-            <Notice>Data hanya ada di perangkat ini. Ekspor/impor belum tersedia di v1; gunakan menu Cetak pada draf untuk mengeluarkan dokumen.</Notice>
+            <Notice>Data hanya ada di perangkat ini. Gunakan cadangan di bawah untuk memindahkan atau menyimpannya.</Notice>
           </div>
         </div>
+
+        <BackupCard />
       </div>
     </Shell>
   );
