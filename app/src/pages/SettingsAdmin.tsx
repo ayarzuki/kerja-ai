@@ -1,7 +1,7 @@
 import { Shell } from "../components/Shell";
 import { KeyRound, Database, HardDrive, ShieldCheck, Trash2, BarChart3 } from "lucide-react";
 import { useApp } from "../lib/store";
-import { CORPUS_META, regulations } from "../lib/corpus";
+import { CORPUS_META, CORPUS_LABEL, LEGAL_SOURCES_URL, LEGAL_SOURCES_VERIFIED, regulations } from "../lib/corpus";
 import { PROVIDERS } from "../lib/ai";
 import { Notice } from "../components/ui";
 import { useState } from "react";
@@ -74,7 +74,7 @@ export function SettingsPage() {
           <div className="card-bd grid-3">
             <Stat label="Perkara" value={String(app.cases.length)} />
             <Stat label="Dokumen" value={String(app.docs.length)} />
-            <Stat label="Pasal" value={String(CORPUS_META.articles)} />
+            <Stat label="Sumber korpus" value={`${CORPUS_META.pasal} + ${CORPUS_META.briefs}`} />
           </div>
           <div className="card-ft">
             <Notice>Data hanya ada di perangkat ini. Ekspor/impor belum tersedia di v1; gunakan menu Cetak pada draf untuk mengeluarkan dokumen.</Notice>
@@ -131,7 +131,9 @@ export function Admin() {
             </tbody>
           </table>
           <div className="card-ft xs dim">
-            Dibangkitkan {new Date(CORPUS_META.generatedAt).toLocaleString("id-ID")}. Artefak OCR mungkin tersisa; verifikasi terhadap salinan resmi.
+            {CORPUS_LABEL}. Dibangkitkan {new Date(CORPUS_META.generatedAt).toLocaleString("id-ID")}. Angka di kalkulator dan navigator
+            diverifikasi pada {new Date(LEGAL_SOURCES_VERIFIED).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} terhadap salinan resmi (
+            <a className="gold" href={LEGAL_SOURCES_URL} target="_blank" rel="noreferrer">register sumber hukum</a>). Artefak OCR mungkin tersisa; verifikasi terhadap salinan resmi.
           </div>
         </div>
 

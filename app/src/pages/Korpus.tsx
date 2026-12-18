@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search, Scale, ExternalLink, Filter } from "lucide-react";
 import { Shell } from "../components/Shell";
-import { articles, regulations, searchCorpus, CORPUS_META } from "../lib/corpus";
+import { articles, regulations, searchCorpus, CORPUS_LABEL } from "../lib/corpus";
 import { usePath } from "../lib/router";
 import { Notice } from "../components/ui";
 
@@ -29,7 +29,7 @@ export default function Korpus() {
       <div className="page">
         <div className="page-hd">
           <div>
-            <div className="eyebrow">Korpus lokal · {CORPUS_META.articles} pasal</div>
+            <div className="eyebrow">Korpus lokal · {CORPUS_LABEL}</div>
             <h1>Regulasi ketenagakerjaan</h1>
             <p className="sub">Teks resmi yang dibundel ke aplikasi. Pencarian berjalan lokal dengan BM25; tidak memakai token dan bekerja offline.</p>
           </div>

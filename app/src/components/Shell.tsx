@@ -287,7 +287,7 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
       <hr />
       <div className="row wrap" style={{ justifyContent: "space-between" }}>
         <div className="row wrap">
-          <span className="badge"><Database size={11} /> {CORPUS_META.articles} pasal lokal</span>
+          <span className="badge"><Database size={11} /> {CORPUS_META.articles} sumber lokal</span>
           <span className="badge"><KeyRound size={11} /> key tidak pernah dikirim ke server kami</span>
         </div>
         <button

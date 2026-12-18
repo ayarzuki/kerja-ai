@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CORPUS_META, articles, regulations, searchCorpus } from "./corpus";
+import { CORPUS_LABEL, CORPUS_META, articles, regulations, searchCorpus } from "./corpus";
 
 describe("korpus", () => {
   it("tidak ada pasal kosong atau id ganda", () => {
@@ -30,5 +30,13 @@ describe("korpus", () => {
     const hits = searchCorpus(q, 5).map((h) => h.article.citation);
     expect(hits.length).toBeGreaterThan(0);
     expect(hits).toMatchSnapshot();
+  });
+});
+
+describe("label korpus", () => {
+  it("memisahkan pasal dan ringkasan putusan", () => {
+    expect(CORPUS_META.pasal + CORPUS_META.briefs).toBe(CORPUS_META.articles);
+    expect(CORPUS_META.briefs).toBe(articles.filter((a) => a.kind === "PUTUSAN").length);
+    expect(CORPUS_LABEL).toBe(`${CORPUS_META.articles} sumber (${CORPUS_META.pasal} pasal + ${CORPUS_META.briefs} ringkasan putusan)`);
   });
 });

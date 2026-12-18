@@ -5,7 +5,8 @@
 Asisten berkas dan analisis hukum **ketenagakerjaan Indonesia** — open source, local-first, tanpa server.
 
 Kerja AI membaca dokumen perkara (PKWT, surat PHK, SP, BAP, slip upah), mencocokkannya dengan
-korpus regulasi yang dibundel (UU 13/2003, PP 35/2021, UU 2/2004 — 459 pasal), lalu menjawab
+korpus regulasi yang dibundel (UU 13/2003, UU 6/2023 klaster ketenagakerjaan, PP 35/2021, UU 2/2004 —
+459 sumber: 456 pasal + 3 ringkasan putusan PHI), lalu menjawab
 dengan **sitasi pasal yang bisa dibuka sendiri**. Satu agen menyusun, satu agen memverifikasi.
 
 > Alat riset dan produktivitas. Bukan nasihat hukum, bukan pengganti advokat.
@@ -27,7 +28,7 @@ dengan **sitasi pasal yang bisa dibuka sendiri**. Satu agen menyusun, satu agen 
 | Landing, dashboard, 60+ rute perkara | ✅ |
 | Unggah PDF + ekstraksi teks per halaman (pdf.js) | ✅ |
 | Chat bersitasi + pipeline draf → verifikasi | ✅ |
-| Korpus 459 pasal + pencarian BM25 lokal | ✅ |
+| Korpus 459 sumber (456 pasal + 3 ringkasan putusan) + pencarian BM25 lokal | ✅ |
 | Kalkulator pesangon PP 35/2021 (UP, UPMK, UPH, uang pisah) | ✅ |
 | Navigator pasca-PHK: JKP (PP 6/2025), JHT, PPh 21 final pesangon/JHT, BPJS Kesehatan 6 bulan, lini masa tenggat, daya tahan dana, checklist berkas | ✅ |
 | Draf surat (SP, somasi, gugatan PHI, jawaban, eksepsi, bipartit, resign) | ✅ |

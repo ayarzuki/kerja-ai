@@ -1,7 +1,7 @@
 import { Shell } from "../components/Shell";
 import { BookOpen, KeyRound, Server, Code2, AlertTriangle, ArrowRight, Database } from "lucide-react";
 import { Link } from "../lib/router";
-import { CORPUS_META } from "../lib/corpus";
+import { CORPUS_LABEL } from "../lib/corpus";
 import { PROVIDERS } from "../lib/ai";
 import { Notice } from "../components/ui";
 
@@ -30,7 +30,7 @@ export default function Docs() {
         <div className="card pad stack-3" style={{ marginTop: 14 }}>
           <div className="row" style={{ gap: 8 }}><KeyRound size={16} style={{ color: "hsl(var(--gold))" }} /><h3 style={{ fontSize: 15 }}>2. Memasang kunci model (opsional)</h3></div>
           <p className="sm muted">
-            Tanpa kunci, aplikasi tetap bisa mencari {CORPUS_META.articles} pasal dan menghitung pesangon. Kunci hanya diperlukan untuk jawaban yang dianalisis.
+            Tanpa kunci, aplikasi tetap bisa mencari {CORPUS_LABEL} dan menghitung pesangon. Kunci hanya diperlukan untuk jawaban yang dianalisis.
             Kunci disimpan di localStorage browser dan dikirim langsung ke provider — tidak ada backend Kerja AI.
           </p>
           <table className="table">
@@ -81,7 +81,7 @@ npm run build`}</pre>
             <li>Ekstraksi PDF hanya teks; PDF hasil scan perlu OCR (mis. OCRmyPDF) sebelum diunggah.</li>
             <li>Transkripsi butuh unduhan model sekali (Hugging Face) dan runtime dari jsDelivr; setelah cache, bisa offline.</li>
             <li>Penyimpanan lokal per browser; tidak ada sinkronisasi antar perangkat.</li>
-            <li>Korpus {CORPUS_META.articles} pasal belum mencakup UU 6/2023 secara utuh, putusan MA, atau peraturan daerah.</li>
+            <li>Korpus {CORPUS_LABEL} belum mencakup UU 6/2023 secara utuh, putusan MA, atau peraturan daerah.</li>
             <li>Jawaban model bisa salah. Verifikasi selalu.</li>
           </ul>
         </div>

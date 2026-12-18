@@ -136,7 +136,7 @@ export function hitungPesangon(i: PesangonInput): PesangonResult {
         label: "Penggantian perumahan & pengobatan (15%)",
         detail: `15% × (UP + UPMK)`,
         amount: uph15,
-        pasal: "UU 13/2003 Pasal 156 ayat (4) — praktik umum, cek dasar perusahaan",
+        pasal: "UU 13/2003 Pasal 156 ayat (4) huruf c versi lama — dihapus UU 6/2023 Pasal 81 angka 47; masukkan hanya bila diatur PK/PP/PKB",
       });
   }
   if (reason.pisah) {
