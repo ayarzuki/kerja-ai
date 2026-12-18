@@ -146,3 +146,32 @@ export interface Mediasi {
   status: "berjalan" | "sepakat" | "anjuran-setuju" | "anjuran-tolak";
   updatedAt: number;
 }
+
+export type PhiAgenda = "gugatan" | "jawaban" | "replik" | "duplik" | "bukti" | "saksi" | "kesimpulan" | "putusan" | "lainnya";
+
+export interface PhiSidang {
+  id: string;
+  date: string;
+  agenda: PhiAgenda;
+  catatan: string;
+  /** Dokumen transkrip (Doc.id) dari halaman Rekaman, bila ada. */
+  transkripDocId: string;
+}
+
+export interface Phi {
+  caseId: string;
+  pengadilan: string;
+  nomorPerkara: string;
+  tanggalGugatan: string;
+  /** Penetapan majelis hakim; awal hitungan sidang pertama (UU 2/2004 Pasal 89 ayat (1)). */
+  tanggalPenetapanMajelis: string;
+  majelis: string;
+  sidang: PhiSidang[];
+  tanggalPutusan: string;
+  /** Hadir saat putusan dibacakan; menentukan awal hitungan kasasi (Pasal 110). */
+  hadirPutusan: boolean;
+  tanggalPemberitahuan: string;
+  amar: string;
+  status: "berjalan" | "putus" | "kasasi" | "inkracht";
+  updatedAt: number;
+}

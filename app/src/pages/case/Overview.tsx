@@ -9,6 +9,7 @@ import { searchCorpus } from "../../lib/corpus";
 import { BIPARTIT_STATUS, bipartitCountdown } from "../../lib/bipartit";
 import { todayISO } from "../../lib/workdays";
 import { MEDIASI_STATUS, nextMediasiDeadline } from "../../lib/mediasi";
+import { PHI_STATUS, nextPhiDeadline } from "../../lib/phi";
 
 export default function CaseOverview() {
   const app = useApp();
@@ -38,6 +39,8 @@ export default function CaseOverview() {
   const bpCd = bp ? bipartitCountdown(bp, todayISO()) : null;
   const md = app.mediasi.find((m) => m.caseId === c.id);
   const mdNext = md ? nextMediasiDeadline(md, todayISO()) : null;
+  const ps = app.phi.find((p) => p.caseId === c.id);
+  const psNext = ps ? nextPhiDeadline(ps, todayISO()) : null;
 
   return (
     <div className="page">
@@ -91,6 +94,16 @@ export default function CaseOverview() {
           <p className="sm" style={{ marginTop: 6 }}>
             {md.sidang.length} sidang
             {mdNext && ` · ${mdNext.label}: ${mdNext.cd.deadline} (${mdNext.cd.left < 0 ? `lewat ${-mdNext.cd.left} hari kerja` : `${mdNext.cd.left} hari kerja lagi`})`}
+          </p>
+        </Link>
+      )}
+
+      {ps && (
+        <Link to={`/p/${c.id}/ps`} className="card pad hover" style={{ marginBottom: 18, display: "block" }} data-testid="overview-phi">
+          <div className="spread"><span className="eyebrow">Sidang PHI</span><span className="badge">{PHI_STATUS[ps.status].label}</span></div>
+          <p className="sm" style={{ marginTop: 6 }}>
+            {ps.sidang.length} sidang
+            {psNext && ` · ${psNext.label}: ${psNext.cd.deadline} (${psNext.cd.left < 0 ? `lewat ${-psNext.cd.left} hari kerja` : `${psNext.cd.left} hari kerja lagi`})`}
           </p>
         </Link>
       )}

@@ -147,3 +147,31 @@ test("mediasi: tenggat muncul dari pelimpahan dan sidang, bertahan setelah reloa
   await page.goto(`/#${base}`);
   await expect(page.getByTestId("overview-mediasi")).toContainText("1 sidang");
 });
+
+test("PHI: tenggat putusan dan kasasi, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/ps`);
+  await expect(page.getByRole("heading", { name: "Sidang PHI", exact: true })).toBeVisible();
+
+  await page.getByLabel("Tanggal penetapan majelis").fill("2025-04-07");
+  await expect(page.getByTestId("ps-deadline-sidang-pertama")).toContainText("2025-04-16");
+
+  await page.getByRole("button", { name: "Sidang", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Tanggal sidang").fill("2025-04-14");
+  await dialog.getByRole("button", { name: "Simpan sidang" }).click();
+  await expect(page.getByTestId("ps-sidang")).toHaveCount(1);
+  await expect(page.getByTestId("ps-deadline-putusan")).toContainText("2025-06-23");
+
+  await page.getByLabel("Tanggal putusan dibacakan").fill("2025-06-16");
+  await expect(page.getByTestId("ps-deadline-kasasi")).toContainText("2025-07-04");
+  await page.getByLabel("Hadir saat putusan dibacakan").selectOption("tidak");
+  await page.getByLabel("Tanggal menerima pemberitahuan putusan").fill("2025-06-23");
+  await expect(page.getByTestId("ps-deadline-kasasi")).toContainText("2025-07-11");
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.getByTestId("ps-sidang")).toHaveCount(1);
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-phi")).toContainText("Sudah diputus");
+});
