@@ -75,7 +75,7 @@ JSON: {"args":[{"claim":"...","basis":"[PP 35/2021 Pasal ...]","evidence":"...",
             <div key={a.id} className="card">
               <div className="card-hd">
                 <div className="row" style={{ gap: 8 }}><span className="badge gold">{i + 1}</span><input className="input sm" style={{ width: 420, fontWeight: 600 }} value={a.claim} onChange={(e) => update(a.id, "claim", e.target.value)} /></div>
-                <button className="btn icon ghost" onClick={() => setArgs((x) => x.filter((y) => y.id !== a.id))}><Trash2 size={13} /></button>
+                <button className="btn icon ghost" aria-label="Hapus argumen" title="Hapus argumen" onClick={() => setArgs((x) => x.filter((y) => y.id !== a.id))}><Trash2 size={13} /></button>
               </div>
               <div className="card-bd grid-3">
                 <Field label="Dasar pasal"><textarea className="textarea" style={{ minHeight: 64, fontSize: 12.5 }} value={a.basis} onChange={(e) => update(a.id, "basis", e.target.value)} /></Field>

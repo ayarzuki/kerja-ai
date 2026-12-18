@@ -72,7 +72,7 @@ JSON: {"events":[{"date":"YYYY-MM-DD atau teks","title":"...","detail":"...","so
               <div className="card grow" style={{ padding: 13 }}>
                 <div className="spread">
                   <div style={{ fontSize: 13.5, fontWeight: 600 }}>{e.title}</div>
-                  <button className="btn icon ghost" onClick={() => app.removeTimeline(e.id)} title="Hapus"><Trash2 size={13} /></button>
+                  <button className="btn icon ghost" onClick={() => app.removeTimeline(e.id)} aria-label="Hapus" title="Hapus"><Trash2 size={13} /></button>
                 </div>
                 {e.detail && <p className="sm muted" style={{ marginTop: 4 }}>{e.detail}</p>}
                 {e.source && <div className="row xs dim" style={{ gap: 5, marginTop: 7 }}><Clock size={11} /> {e.source}</div>}

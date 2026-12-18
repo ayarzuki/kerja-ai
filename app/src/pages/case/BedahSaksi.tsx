@@ -100,7 +100,7 @@ JSON: {"posisi":"...","ambil":"...","serang":"...","jangan":"...","deauditu":"..
                     <div className="row" style={{ gap: 7 }}><Users size={15} style={{ color: "hsl(var(--gold))" }} /><h2 style={{ fontSize: 19 }}>{active.name}</h2></div>
                     <div className="xs dim">{active.role} · {active.source || "sumber belum diisi"}</div>
                   </div>
-                  <button className="btn icon ghost" onClick={() => { setWitnesses((ws) => ws.filter((x) => x.id !== active.id)); setActiveId(null); }}><Trash2 size={14} /></button>
+                  <button className="btn icon ghost" aria-label="Hapus saksi" title="Hapus saksi" onClick={() => { setWitnesses((ws) => ws.filter((x) => x.id !== active.id)); setActiveId(null); }}><Trash2 size={14} /></button>
                 </div>
                 <div className="grid-2">
                   {CATS.map((c) => {

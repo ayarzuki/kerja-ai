@@ -4,7 +4,7 @@ import { useApp } from "../lib/store";
 import { CORPUS_META, CORPUS_LABEL, LEGAL_SOURCES_URL, LEGAL_SOURCES_VERIFIED, regulations } from "../lib/corpus";
 import { PROVIDERS } from "../lib/ai";
 import { Notice } from "../components/ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Confirm } from "../components/ui";
 
 export function SettingsPage() {
@@ -111,7 +111,7 @@ export function Admin() {
 
         <div className="grid-3" style={{ marginBottom: 14 }}>
           <div className="card pad"><div className="row" style={{ gap: 7 }}><BarChart3 size={14} className="dim" /><span className="eyebrow">Perkara</span></div><div className="serif" style={{ fontSize: 26 }}>{app.cases.length}</div></div>
-          <div className="card pad"><div className="row" style={{ gap: 7 }}><HardDrive size={14} className="dim" /><span className="eyebrow">Penyimpanan</span></div><div className="serif" style={{ fontSize: 26 }}>{bytes}</div></div>
+          <div className="card pad"><div className="row" style={{ gap: 7 }}><HardDrive size={14} className="dim" /><span className="eyebrow">Penyimpanan browser</span></div><div className="serif" style={{ fontSize: 26 }}>{bytes}</div><div className="xs dim">IndexedDB + localStorage di perangkat ini</div></div>
           <div className="card pad"><div className="row" style={{ gap: 7 }}><Database size={14} className="dim" /><span className="eyebrow">Korpus</span></div><div className="serif" style={{ fontSize: 26 }}>{CORPUS_META.articles}</div></div>
         </div>
 
@@ -151,16 +151,36 @@ export function Admin() {
   );
 }
 
+function fmtBytes(n: number) {
+  if (n <= 0) return "—";
+  return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+}
+
+/** Perkiraan ruang yang dipakai situs ini: IndexedDB (perkara, dokumen) + localStorage. */
 function useMemoBytes() {
-  let total = 0;
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)!;
-      total += (localStorage.getItem(k) || "").length * 2;
+  const [label, setLabel] = useState("…");
+  useEffect(() => {
+    let alive = true;
+    let local = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i)!;
+        local += ((localStorage.getItem(k) || "").length + k.length) * 2;
+      }
+    } catch {
+      /* noop */
     }
-  } catch {
-    /* noop */
-  }
-  if (total === 0) return "—";
-  return total > 1024 * 1024 ? `${(total / 1024 / 1024).toFixed(1)} MB` : `${Math.round(total / 1024)} KB`;
+    const est = navigator.storage?.estimate?.();
+    if (!est) {
+      setLabel(fmtBytes(local));
+      return;
+    }
+    est
+      .then((e) => alive && setLabel(fmtBytes(Math.max(e.usage ?? 0, local))))
+      .catch(() => alive && setLabel(fmtBytes(local)));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return label;
 }

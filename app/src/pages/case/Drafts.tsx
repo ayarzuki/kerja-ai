@@ -271,8 +271,8 @@ export default function Drafts() {
                   <div className="row" style={{ gap: 6 }}>
                     <button className="btn sm" onClick={improve} disabled={busy}><Sparkles size={12} /> {busy ? "Menyunting…" : "Rapikan"}</button>
                     <CopyButton text={active.body} />
-                    <button className="btn icon sm" onClick={() => window.print()} title="Cetak"><Printer size={13} /></button>
-                    <button className="btn icon sm" onClick={() => { app.deleteDraft(active.id); setActiveId(null); }} title="Hapus"><Trash2 size={13} /></button>
+                    <button className="btn icon sm" onClick={() => window.print()} aria-label="Cetak" title="Cetak"><Printer size={13} /></button>
+                    <button className="btn icon sm" onClick={() => { app.deleteDraft(active.id); setActiveId(null); }} aria-label="Hapus" title="Hapus"><Trash2 size={13} /></button>
                   </div>
                 </div>
                 <textarea

@@ -47,7 +47,7 @@ export default function Members() {
                 <td className="muted">{m.email}</td>
                 <td><span className={`badge ${m.role === "admin" ? "gold" : ""}`}>{m.role}</span></td>
                 <td style={{ width: 40 }}>
-                  {m.id !== "owner" && <button className="btn icon ghost" onClick={() => setMembers((x) => x.filter((y) => y.id !== m.id))}><Trash2 size={13} /></button>}
+                  {m.id !== "owner" && <button className="btn icon ghost" aria-label="Hapus anggota" title="Hapus anggota" onClick={() => setMembers((x) => x.filter((y) => y.id !== m.id))}><Trash2 size={13} /></button>}
                 </td>
               </tr>
             ))}
@@ -69,7 +69,7 @@ export default function Members() {
         <Modal
           title="Tambah anggota"
           onClose={() => setAdd(false)}
-          footer={<><button className="btn" onClick={() => setAdd(false)}>Batal</button><button className="btn primary" onClick={() => setAdd(false)}>Simpan</button></>}
+          footer={<button className="btn" onClick={() => setAdd(false)}>Batal</button>}
         >
           <AddMemberForm onAdd={(m) => { setMembers((x) => [...x, m]); setAdd(false); }} />
         </Modal>
@@ -90,7 +90,7 @@ function AddMemberForm({ onAdd }: { onAdd: (m: Member) => void }) {
           <option value="admin">Administrator — unggah & undang</option>
         </select>
       </Field>
-      <button className="btn primary" onClick={() => f.name && onAdd({ id: `m_${Date.now()}`, ...f })}>Tambah</button>
+      <button className="btn primary" disabled={!f.name.trim()} onClick={() => onAdd({ id: `m_${Date.now()}`, ...f, name: f.name.trim() })}>Tambah anggota</button>
     </div>
   );
 }
