@@ -174,7 +174,7 @@ export default function Recordings() {
                         {segs.length > 0 && (
                           <button
                             className="btn icon ghost"
-                            title="Unduh SRT"
+                            aria-label="Unduh SRT" title="Unduh SRT"
                             onClick={() => {
                               const blob = new Blob([toSrt(segs)], { type: "text/plain;charset=utf-8" });
                               const a = document.createElement("a");
@@ -186,7 +186,7 @@ export default function Recordings() {
                             <Download size={13} />
                           </button>
                         )}
-                        <button className="btn icon ghost" title="Hapus" onClick={() => setDel(d.id)}><Trash2 size={13} /></button>
+                        <button className="btn icon ghost" aria-label="Hapus" title="Hapus" onClick={() => setDel(d.id)}><Trash2 size={13} /></button>
                       </div>
                     </td>
                   </tr>

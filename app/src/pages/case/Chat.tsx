@@ -158,7 +158,7 @@ export default function ChatPage() {
             </div>
             <div className="row" style={{ gap: 6 }}>
               {msgs.length > 0 && !busy && (
-                <button className="btn icon ghost" title="Bersihkan percakapan" onClick={() => { if (confirm("Hapus seluruh percakapan perkara ini?")) app.clearChat(caseId); }}>
+                <button className="btn icon ghost" aria-label="Bersihkan percakapan" title="Bersihkan percakapan" onClick={() => { if (confirm("Hapus seluruh percakapan perkara ini?")) app.clearChat(caseId); }}>
                   <Trash2 size={14} />
                 </button>
               )}

@@ -1,28 +1,42 @@
+import { lazy, Suspense, type ReactNode } from "react";
 import { usePath, navigate } from "./lib/router";
 import { Shell } from "./components/Shell";
 import Landing from "./pages/Landing";
-import Dashboard from "./pages/Dashboard";
-import Korpus from "./pages/Korpus";
-import Docs from "./pages/Docs";
-import Architecture from "./pages/Architecture";
-import { Login, Privacy, Terms } from "./pages/LegalLogin";
-import { Admin, SettingsPage } from "./pages/SettingsAdmin";
-import CaseOverview from "./pages/case/Overview";
-import ChatPage from "./pages/case/Chat";
-import Documents from "./pages/case/Documents";
-import Understanding from "./pages/case/Understanding";
-import Chronology from "./pages/case/Chronology";
-import Analysis from "./pages/case/Analysis";
-import SearchPage from "./pages/case/SearchPage";
-import Pesangon from "./pages/case/Pesangon";
-import Drafts from "./pages/case/Drafts";
-import Arguments from "./pages/case/Arguments";
-import BedahSaksi from "./pages/case/BedahSaksi";
-import Members from "./pages/case/Members";
-import CaseSettings from "./pages/case/CaseSettings";
-import Soon from "./pages/case/Soon";
-import Recordings from "./pages/case/Recordings";
-import PascaPhk from "./pages/PascaPhk";
+
+// Halaman selain landing dimuat saat dibuka, supaya unduhan awal lebih kecil.
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Korpus = lazy(() => import("./pages/Korpus"));
+const Docs = lazy(() => import("./pages/Docs"));
+const Architecture = lazy(() => import("./pages/Architecture"));
+const Login = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Login })));
+const Terms = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Terms })));
+const Privacy = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Privacy })));
+const SettingsPage = lazy(() => import("./pages/SettingsAdmin").then((m) => ({ default: m.SettingsPage })));
+const Admin = lazy(() => import("./pages/SettingsAdmin").then((m) => ({ default: m.Admin })));
+const CaseOverview = lazy(() => import("./pages/case/Overview"));
+const ChatPage = lazy(() => import("./pages/case/Chat"));
+const Documents = lazy(() => import("./pages/case/Documents"));
+const Understanding = lazy(() => import("./pages/case/Understanding"));
+const Chronology = lazy(() => import("./pages/case/Chronology"));
+const Analysis = lazy(() => import("./pages/case/Analysis"));
+const SearchPage = lazy(() => import("./pages/case/SearchPage"));
+const Pesangon = lazy(() => import("./pages/case/Pesangon"));
+const Drafts = lazy(() => import("./pages/case/Drafts"));
+const Arguments = lazy(() => import("./pages/case/Arguments"));
+const BedahSaksi = lazy(() => import("./pages/case/BedahSaksi"));
+const Members = lazy(() => import("./pages/case/Members"));
+const CaseSettings = lazy(() => import("./pages/case/CaseSettings"));
+const Soon = lazy(() => import("./pages/case/Soon"));
+const Recordings = lazy(() => import("./pages/case/Recordings"));
+const PascaPhk = lazy(() => import("./pages/PascaPhk"));
+
+function Loading() {
+  return <div className="page narrow" aria-busy="true"><p className="sm dim">Memuat…</p></div>;
+}
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<Loading />}>{children}</Suspense>;
+}
 
 const SOON: Record<string, any> = {
   bp: {
@@ -136,6 +150,10 @@ const SOON: Record<string, any> = {
 };
 
 export default function App() {
+  return <Lazy><Routes /></Lazy>;
+}
+
+function Routes() {
   const path = usePath();
   const clean = path.split("?")[0];
 
@@ -149,7 +167,7 @@ export default function App() {
   if (clean === "/arsitektur") return <Architecture />;
   if (clean === "/settings") return <SettingsPage />;
   if (clean === "/admin") return <Admin />;
-  if (clean === "/pasca-phk" || clean === "/phk") return <Shell><PascaPhk /></Shell>;
+  if (clean === "/pasca-phk" || clean === "/phk") return <Shell><Lazy><PascaPhk /></Lazy></Shell>;
 
   const caseId = clean.match(/^\/p\/([^/]+)/)?.[1];
   if (caseId) {
@@ -180,7 +198,7 @@ export default function App() {
       if (spec) return <Soon {...spec} />;
       return <NotFound />;
     })();
-    return <Shell>{page}</Shell>;
+    return <Shell><Lazy>{page}</Lazy></Shell>;
   }
 
   return <Landing />;

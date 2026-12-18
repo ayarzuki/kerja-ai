@@ -163,7 +163,7 @@ export default function Documents() {
                   <td className="num">{d.pages.length}</td>
                   <td className="num">{(d.size / 1024).toFixed(0)} KB</td>
                   <td style={{ width: 40 }}>
-                    <button className="btn icon ghost" onClick={() => setConfirm(d.id)} title="Hapus"><Trash2 size={13} /></button>
+                    <button className="btn icon ghost" onClick={() => setConfirm(d.id)} aria-label="Hapus" title="Hapus"><Trash2 size={13} /></button>
                   </td>
                 </tr>
               ))}

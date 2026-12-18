@@ -99,7 +99,7 @@ export default function Dashboard() {
                       <Link to={`/p/${c.id}`} style={{ fontWeight: 600, fontSize: 14.5 }}>{c.title}</Link>
                       <p className="sm muted" style={{ marginTop: 5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{c.summary}</p>
                     </div>
-                    <button className="btn icon ghost" title="Hapus" onClick={() => setDeleting(c)}><Trash2 size={14} /></button>
+                    <button className="btn icon ghost" aria-label="Hapus" title="Hapus" onClick={() => setDeleting(c)}><Trash2 size={14} /></button>
                   </div>
                   <div className="row wrap" style={{ marginTop: 12, gap: 12, fontSize: 11.5, color: "hsl(var(--ink-3))" }}>
                     <span className="row" style={{ gap: 4 }}><FileText size={12} /> {docs.length} dokumen</span>

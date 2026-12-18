@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const dist = resolve(dirname(fileURLToPath(import.meta.url)), "../app/dist");
 // Anggaran JS awal (entry chunk, belum gzip). Turunkan setelah route splitting.
-const BUDGET_ENTRY_KB = Number(process.env.BUDGET_ENTRY_KB ?? 1000);
+const BUDGET_ENTRY_KB = Number(process.env.BUDGET_ENTRY_KB ?? 850);
 
 const fail = [];
 if (!existsSync(join(dist, "index.html"))) {

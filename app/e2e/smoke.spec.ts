@@ -75,3 +75,24 @@ test("unggah PDF berlapis teks", async ({ page }) => {
   await page.locator('input[type="file"]').setInputFiles(fixture("pkwt-contoh.pdf"));
   await expect(page.getByText("pkwt-contoh.pdf").first()).toBeVisible({ timeout: 15_000 });
 });
+
+test("metadata berbagi dan SEO ada", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https:\/\/.+\/$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\.png$/);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  for (const path of ["/robots.txt", "/sitemap.xml", "/og.png"]) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
+
+test("tambah anggota hanya punya satu tombol simpan", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/a`);
+  await page.getByRole("button", { name: "Anggota", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("button", { name: "Simpan" })).toHaveCount(0);
+  await dialog.locator("input").first().fill("Sari Wulandari");
+  await dialog.getByRole("button", { name: "Tambah anggota", exact: true }).click();
+  await expect(page.getByText("Sari Wulandari").first()).toBeVisible();
+});

@@ -102,13 +102,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button className={`keychip ${app.settings.apiKey ? "on" : ""}`} onClick={() => setSettingsOpen(true)} title="Model AI">
             <KeyRound size={13} /> <span>{app.settings.apiKey ? app.settings.model.slice(0, 22) : "Tanpa API key"}</span>
           </button>
-          <button className="btn icon ghost" onClick={() => app.setLang(app.settings.lang === "id" ? "en" : "id")} title="Bahasa">
+          <button className="btn icon ghost" onClick={() => app.setLang(app.settings.lang === "id" ? "en" : "id")} aria-label="Bahasa" title="Bahasa">
             <Languages size={16} />
           </button>
-          <button className="btn icon ghost" onClick={app.toggleTheme} title="Tema">
+          <button className="btn icon ghost" onClick={app.toggleTheme} aria-label="Tema" title="Tema">
             {app.settings.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button className="btn icon ghost" onClick={() => setSettingsOpen(true)} title="Pengaturan">
+          <button className="btn icon ghost" onClick={() => setSettingsOpen(true)} aria-label="Pengaturan" title="Pengaturan">
             <Cog size={16} />
           </button>
         </div>

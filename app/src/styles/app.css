@@ -189,7 +189,7 @@ select.select { appearance: none; background-image: linear-gradient(45deg, trans
 .badge.ok { background: hsl(var(--ok) / .12); color: hsl(var(--ok)); border-color: hsl(var(--ok) / .3); }
 .badge.warn { background: hsl(var(--warn) / .12); color: hsl(var(--warn)); border-color: hsl(var(--warn) / .3); }
 .badge.danger { background: hsl(var(--danger) / .1); color: hsl(var(--danger)); border-color: hsl(var(--danger) / .3); }
-.kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 5px; border: 1px solid hsl(var(--line)); border-bottom-width: 2px; border-radius: 5px; font-size: 10.5px; color: hsl(var(--ink-3)); background: hsl(var(--card)); }
+.kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 5px; border: 1px solid hsl(var(--line)); border-bottom-width: 2px; border-radius: 5px; font-size: 11px; color: hsl(var(--ink-3)); background: hsl(var(--card)); }
 
 /* --------------------------------------------------------------------- tabs */
 .tabs { display: flex; gap: 2px; border-bottom: 1px solid hsl(var(--line)); overflow-x: auto; }
@@ -387,7 +387,7 @@ html.dark .toast { background: hsl(var(--card-2)); }
 .mk-card { border: 1px solid hsl(0 0% 100% / .14); border-radius: var(--radius); padding: 18px; background: hsl(0 0% 100% / .035); }
 .mk-card h3 { font-size: 15px; margin-bottom: 6px; }
 .mk-card p { font-size: 13px; line-height: 1.65; color: hsl(42 22% 76%); }
-.mk-kicker { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: hsl(var(--gold)); font-weight: 600; }
+.mk-kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: hsl(var(--gold)); font-weight: 600; }
 .footer { border-top: 1px solid hsl(0 0% 100% / .1); padding: 28px 32px; max-width: 1100px; margin: 0 auto; font-size: 12px; color: hsl(42 18% 66%); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 /* ------------------------------------------------------------------ print */
@@ -608,3 +608,12 @@ html.dark .toast { background: hsl(var(--card-2)); }
 .lp-close h2 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.03em; max-width: 20ch; }
 .lp-foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 24px; padding-bottom: 32px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--ink-lp-3); }
 .lp-foot a:hover { color: var(--ink-lp); }
+
+/* ---- Aksesibilitas: fokus terlihat dan target sentuh ≥ 44px di layar sentuh ---- */
+:focus-visible { outline: 2px solid hsl(var(--gold)); outline-offset: 2px; }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: none; }
+@media (pointer: coarse) {
+  .btn, .btn.sm, .tab, .rail-item, .keychip, .searchbtn { min-height: 44px; }
+  .btn.icon { min-width: 44px; }
+  .input, .select, .input.sm { min-height: 44px; font-size: 16px; }
+}
