@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Bipartit, Case, Mediasi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
+import type { Bipartit, Case, Mediasi, Phi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
 
@@ -11,6 +11,7 @@ interface State {
   drafts: Draft[];
   bipartit: Bipartit[];
   mediasi: Mediasi[];
+  phi: Phi[];
   activeCaseId: string | null;
   settings: Settings;
   hydrated: boolean;
@@ -24,6 +25,7 @@ const EMPTY: State = {
   drafts: [],
   bipartit: [],
   mediasi: [],
+  phi: [],
   activeCaseId: null,
   settings: DEFAULT_SETTINGS,
   hydrated: false,
@@ -121,6 +123,7 @@ interface Ctx extends State {
   deleteDraft: (id: string) => void;
   saveBipartit: (b: Omit<Bipartit, "updatedAt">) => void;
   saveMediasi: (m: Omit<Mediasi, "updatedAt">) => void;
+  savePhi: (p: Omit<Phi, "updatedAt">) => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
@@ -207,6 +210,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           drafts: s.drafts.filter((d) => d.caseId !== id),
           bipartit: s.bipartit.filter((b) => b.caseId !== id),
           mediasi: s.mediasi.filter((m) => m.caseId !== id),
+          phi: s.phi.filter((p) => p.caseId !== id),
           activeCaseId: s.activeCaseId === id ? null : s.activeCaseId,
         })),
       setActiveCase: (id) => patch({ activeCaseId: id }),
@@ -240,6 +244,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           mediasi: [...s.mediasi.filter((x) => x.caseId !== m.caseId), { ...m, updatedAt: Date.now() }],
+        })),
+      savePhi: (p) =>
+        setState((s) => ({
+          ...s,
+          phi: [...s.phi.filter((x) => x.caseId !== p.caseId), { ...p, updatedAt: Date.now() }],
         })),
       reset: () => {
         setState(seed());

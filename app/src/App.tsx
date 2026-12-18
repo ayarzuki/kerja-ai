@@ -31,6 +31,7 @@ const Recordings = lazy(() => import("./pages/case/Recordings"));
 const PascaPhk = lazy(() => import("./pages/PascaPhk"));
 const Bipartit = lazy(() => import("./pages/case/Bipartit"));
 const Mediasi = lazy(() => import("./pages/case/Mediasi"));
+const Phi = lazy(() => import("./pages/case/Phi"));
 
 function Loading() {
   return <div className="page narrow" aria-busy="true"><p className="sm dim">Memuat…</p></div>;
@@ -41,24 +42,6 @@ function Lazy({ children }: { children: ReactNode }) {
 }
 
 const SOON: Record<string, any> = {
-  ps: {
-    title: "Sidang PHI",
-    eyebrow: "Penyelesaian · tahap 3",
-    blurb: "Agenda sidang Pengadilan Hubungan Industrial, majelis, dan hasil per sesi.",
-    planned: [
-      "Daftar sidang: tanggal, agenda (gugatan, jawaban, replik, duplik, bukti, saksi, putusan)",
-      "Peserta per sidang: majelis, panitera, kuasa para pihak",
-      "Catatan hasil dan tindak lanjut",
-      "Tautan ke rekaman dan transkrip",
-    ],
-    basis: "Hukum acara PHI mengikuti UU 2/2004 dan hukum acara perdata; putusan PHI paling lama 50 hari kerja sejak sidang pertama (Pasal 103).",
-    schema: [
-      { field: "sidangId", type: "string", note: "ID sesi" },
-      { field: "tanggal / agenda", type: "date / string", note: "Tahap acara" },
-      { field: "catatan", type: "markdown", note: "Hasil dan tindak lanjut" },
-    ],
-    href: { label: "Lihat rekaman", to: "r" },
-  },
   ba: {
     title: "Risalah & Perjanjian Bersama",
     eyebrow: "Dokumen keluar",
@@ -159,6 +142,7 @@ function Routes() {
       if (sub.startsWith("/bs")) return <BedahSaksi />;
       if (sub === "/bp") return <Bipartit />;
       if (sub === "/md") return <Mediasi />;
+      if (sub === "/ps") return <Phi />;
       if (sub === "/a") return <Members />;
       if (sub === "/ph") return <CaseSettings />;
       const key = sub.split("/")[1] || "";

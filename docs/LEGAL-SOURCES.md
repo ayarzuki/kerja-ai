@@ -68,6 +68,12 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 | Anjuran disetujui → PB selesai paling lambat 3 hari kerja | UU 2/2004 Pasal 13 ayat (2) huruf e | ✅ (diuji) |
 | Anjuran ditolak → gugatan ke PHI; gugatan wajib dilampiri risalah mediasi/konsiliasi | UU 2/2004 Pasal 14, Pasal 83 ayat (1) | ✅ |
 | Mediator selesai paling lambat 30 hari kerja sejak pelimpahan | UU 2/2004 Pasal 15 | ✅ (diuji) |
+| Gugatan ke PHI di PN yang daerah hukumnya meliputi tempat pekerja bekerja | UU 2/2004 Pasal 81 | ✅ |
+| Sidang pertama paling lambat 7 hari kerja sejak penetapan majelis | UU 2/2004 Pasal 89 ayat (1) | ✅ (`lib/phi.ts`, diuji) |
+| Putusan PHI paling lambat 50 hari kerja sejak sidang pertama | UU 2/2004 Pasal 103 | ✅ (diuji) |
+| Kasasi paling lambat 14 hari kerja: sejak dibacakan (hadir) atau sejak pemberitahuan (tidak hadir) | UU 2/2004 Pasal 110 | ✅ (diuji) |
+| Kasasi perkara hak/PHK diselesaikan MA paling lama 30 hari kerja | UU 2/2004 Pasal 115 | ✅ (teks status saja) |
+| Eksekusi putusan mengikuti hukum acara perdata | UU 2/2004 Pasal 57 | ⚠️ Rujukan umum; tata cara eksekusi tidak dirinci di aplikasi. |
 | Hitungan 30 hari kerja dimulai hari kerja setelah perundingan pertama (hari pertama = hari ke-0) | Konvensi kode (`lib/workdays.ts`) | ⚠️ Undang-undang tidak merinci cara menghitung; pilih konvensi yang konsisten dan beri tahu pengguna. |
 | Gugatan PHK dalam 1 tahun | UU 2/2004 Pasal 82 | ✅ teks; ⚠️ Pasal 82 merujuk Pasal 159 dan 171 UU 13/2003 — keberlakuannya setelah UU 6/2023 masih diperdebatkan, sehingga kode menyebutnya “batas aman”. |
 | Hari kerja = Senin–Jumat | Konvensi kode | ⚠️ Belum memperhitungkan libur nasional dan cuti bersama. |
@@ -79,3 +85,4 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
   dan kewajiban iuran selama perselisihan.
 - **18 Des 2026** — Modul bipartit: tenggat 30 hari kerja, status, dan risalah Pasal 6 ditambahkan ke register.
 - **18 Des 2026** — Modul mediasi: tenggat Pasal 10, 13 ayat (2), dan 15 ditambahkan ke register.
+- **18 Des 2026** — Modul PHI: tenggat Pasal 89, 103, dan 110 ditambahkan ke register.
