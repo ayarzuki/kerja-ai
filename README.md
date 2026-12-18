@@ -35,6 +35,9 @@ dengan **sitasi pasal yang bisa dibuka sendiri**. Satu agen menyusun, satu agen 
 | Rekaman sidang → transkrip lokal (Whisper WASM, timestamp, SRT) | ✅ beta — tanpa diarization |
 | Bipartit, mediasi Disnaker, sidang PHI, bukti, risalah & Perjanjian Bersama, checklist | 🧱 kerangka jujur |
 
+Inventaris lengkap per modul (termasuk batasan): [docs/FEATURES.md](docs/FEATURES.md).
+Rencana pengembangan: [docs/ROADMAP.md](docs/ROADMAP.md).
+
 ## Jalankan
 
 ```bash
@@ -76,7 +79,7 @@ app/src/
   data/         corpus.json (dibangkitkan)
 corpus/         PDF resmi + JSON per pasal
 scripts/        build-corpus.py, build-data.mjs
-docs/           BLUEPRINT.md (riset & arsitektur)
+docs/           BLUEPRINT.md, FEATURES.md, ROADMAP.md, VERIFICATION.md
 ```
 
 ## Lisensi
