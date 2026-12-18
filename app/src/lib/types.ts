@@ -121,3 +121,28 @@ export interface Bipartit {
   meetings: BipartitMeeting[];
   updatedAt: number;
 }
+
+export interface MediasiSidang {
+  id: string;
+  date: string;
+  catatan: string;
+}
+
+export interface Mediasi {
+  caseId: string;
+  /** Pencatatan perselisihan ke instansi ketenagakerjaan (UU 2/2004 Pasal 4 ayat (1)). */
+  instansi: string;
+  nomor: string;
+  tanggalCatat: string;
+  /** Tanggal pelimpahan ke mediator (Pasal 4 ayat (4)); awal hitungan Pasal 10 dan 15. */
+  tanggalPelimpahan: string;
+  mediator: string;
+  sidang: MediasiSidang[];
+  /** Tanggal anjuran tertulis diterima (Pasal 13 ayat (2) huruf b–c). */
+  anjuranDiterima: string;
+  anjuranIsi: string;
+  jawaban: "belum" | "setuju" | "tolak";
+  tanggalJawaban: string;
+  status: "berjalan" | "sepakat" | "anjuran-setuju" | "anjuran-tolak";
+  updatedAt: number;
+}

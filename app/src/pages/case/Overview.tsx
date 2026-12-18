@@ -8,6 +8,7 @@ import { useApp } from "../../lib/store";
 import { searchCorpus } from "../../lib/corpus";
 import { BIPARTIT_STATUS, bipartitCountdown } from "../../lib/bipartit";
 import { todayISO } from "../../lib/workdays";
+import { MEDIASI_STATUS, nextMediasiDeadline } from "../../lib/mediasi";
 
 export default function CaseOverview() {
   const app = useApp();
@@ -35,6 +36,8 @@ export default function CaseOverview() {
   const done = checks.filter((x) => x.ok).length;
   const bp = app.bipartit.find((b) => b.caseId === c.id);
   const bpCd = bp ? bipartitCountdown(bp, todayISO()) : null;
+  const md = app.mediasi.find((m) => m.caseId === c.id);
+  const mdNext = md ? nextMediasiDeadline(md, todayISO()) : null;
 
   return (
     <div className="page">
@@ -78,6 +81,16 @@ export default function CaseOverview() {
           <p className="sm" style={{ marginTop: 6 }}>
             {bp.meetings.length} pertemuan
             {bpCd && bp.status === "berjalan" && (bpCd.left >= 0 ? ` · ${bpCd.left} hari kerja tersisa sampai ${bpCd.deadline}` : ` · lewat batas 30 hari kerja (${bpCd.deadline})`)}
+          </p>
+        </Link>
+      )}
+
+      {md && (
+        <Link to={`/p/${c.id}/md`} className="card pad hover" style={{ marginBottom: 18, display: "block" }} data-testid="overview-mediasi">
+          <div className="spread"><span className="eyebrow">Mediasi</span><span className="badge">{MEDIASI_STATUS[md.status].label}</span></div>
+          <p className="sm" style={{ marginTop: 6 }}>
+            {md.sidang.length} sidang
+            {mdNext && ` · ${mdNext.label}: ${mdNext.cd.deadline} (${mdNext.cd.left < 0 ? `lewat ${-mdNext.cd.left} hari kerja` : `${mdNext.cd.left} hari kerja lagi`})`}
           </p>
         </Link>
       )}
