@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Case, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
+import type { Bipartit, Case, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
 
@@ -9,6 +9,7 @@ interface State {
   chats: ChatMsg[];
   timeline: TimelineEvent[];
   drafts: Draft[];
+  bipartit: Bipartit[];
   activeCaseId: string | null;
   settings: Settings;
   hydrated: boolean;
@@ -20,6 +21,7 @@ const EMPTY: State = {
   chats: [],
   timeline: [],
   drafts: [],
+  bipartit: [],
   activeCaseId: null,
   settings: DEFAULT_SETTINGS,
   hydrated: false,
@@ -115,12 +117,14 @@ interface Ctx extends State {
   addDraft: (d: Omit<Draft, "id" | "createdAt">) => string;
   updateDraft: (id: string, body: string) => void;
   deleteDraft: (id: string) => void;
+  saveBipartit: (b: Omit<Bipartit, "updatedAt">) => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
   caseChats: ChatMsg[];
   caseTimeline: TimelineEvent[];
   caseDrafts: Draft[];
+  caseBipartit: Bipartit | null;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -178,6 +182,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       caseChats: state.chats.filter((m) => m.caseId === state.activeCaseId),
       caseTimeline: state.timeline.filter((e) => e.caseId === state.activeCaseId).sort((a, b) => a.date.localeCompare(b.date)),
       caseDrafts: state.drafts.filter((d) => d.caseId === state.activeCaseId),
+      caseBipartit: state.bipartit.find((b) => b.caseId === state.activeCaseId) ?? null,
       setSettings: (p) => setState((s) => ({ ...s, settings: { ...s.settings, ...p } })),
       setLang: (l) => setState((s) => ({ ...s, settings: { ...s.settings, lang: l } })),
       toggleTheme: () => setState((s) => ({ ...s, settings: { ...s.settings, theme: s.settings.theme === "dark" ? "light" : "dark" } })),
@@ -197,6 +202,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           chats: s.chats.filter((m) => m.caseId !== id),
           timeline: s.timeline.filter((e) => e.caseId !== id),
           drafts: s.drafts.filter((d) => d.caseId !== id),
+          bipartit: s.bipartit.filter((b) => b.caseId !== id),
           activeCaseId: s.activeCaseId === id ? null : s.activeCaseId,
         })),
       setActiveCase: (id) => patch({ activeCaseId: id }),
@@ -221,6 +227,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       updateDraft: (id, body) => setState((s) => ({ ...s, drafts: s.drafts.map((d) => (d.id === id ? { ...d, body } : d)) })),
       deleteDraft: (id) => setState((s) => ({ ...s, drafts: s.drafts.filter((d) => d.id !== id) })),
+      saveBipartit: (b) =>
+        setState((s) => ({
+          ...s,
+          bipartit: [...s.bipartit.filter((x) => x.caseId !== b.caseId), { ...b, updatedAt: Date.now() }],
+        })),
       reset: () => {
         setState(seed());
         toast("Data lokal direset ke perkara demo.");

@@ -96,3 +96,30 @@ test("tambah anggota hanya punya satu tombol simpan", async ({ page }) => {
   await dialog.getByRole("button", { name: "Tambah anggota", exact: true }).click();
   await expect(page.getByText("Sari Wulandari").first()).toBeVisible();
 });
+
+test("bipartit: catat pertemuan, hitung mundur, risalah, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/bp`);
+  await expect(page.getByRole("heading", { name: "Bipartit", exact: true })).toBeVisible();
+  await expect(page.getByText("Belum ada pertemuan")).toBeVisible();
+
+  await page.getByRole("button", { name: "Pertemuan", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Tempat").fill("Bekasi, ruang HRD");
+  await dialog.getByLabel("Pendapat pihak pekerja").fill("Minta pesangon penuh");
+  await dialog.getByRole("button", { name: "Simpan pertemuan" }).click();
+
+  await expect(page.getByTestId("bp-meeting")).toHaveCount(1);
+  await expect(page.getByTestId("bp-sisa")).toHaveText("30");
+
+  await page.getByRole("button", { name: "Risalah", exact: true }).click();
+  await expect(page.getByTestId("bp-risalah")).toContainText("RISALAH PERUNDINGAN BIPARTIT");
+  await expect(page.getByTestId("bp-risalah")).toContainText("Minta pesangon penuh");
+  await page.getByRole("button", { name: "Simpan ke Draf" }).click();
+
+  await page.waitForTimeout(600); // simpan ke IndexedDB di-debounce 350 ms
+  await page.reload();
+  await expect(page.getByTestId("bp-meeting")).toHaveCount(1);
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-bipartit")).toContainText("1 pertemuan");
+});

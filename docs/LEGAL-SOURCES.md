@@ -58,6 +58,10 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 | Selama perselisihan berjalan, iuran JKN tetap dibayar sampai putusan berkekuatan hukum tetap | Perpres 82/2018 Pasal 27 ayat (3) jo. Perpres 59/2024 | ✅ (ditambahkan ke teks navigator di PR ini) |
 | Surat penolakan PHK paling lama 7 hari kerja | PP 35/2021 Pasal 39 ayat (1) | ✅ |
 | Bipartit paling lama 30 hari kerja | UU 2/2004 Pasal 3 ayat (2), (3) | ✅ |
+| Bipartit gagal → dicatatkan ke instansi ketenagakerjaan dengan bukti upaya bipartit | UU 2/2004 Pasal 4 ayat (1) | ✅ |
+| Isi minimum risalah bipartit (huruf a–f) | UU 2/2004 Pasal 6 ayat (2) | ✅ (`lib/bipartit.ts`, diuji) |
+| Bipartit sepakat → Perjanjian Bersama didaftarkan ke PHI | UU 2/2004 Pasal 7 ayat (1), (3) | ✅ |
+| Hitungan 30 hari kerja dimulai hari kerja setelah perundingan pertama (hari pertama = hari ke-0) | Konvensi kode (`lib/workdays.ts`) | ⚠️ Undang-undang tidak merinci cara menghitung; pilih konvensi yang konsisten dan beri tahu pengguna. |
 | Gugatan PHK dalam 1 tahun | UU 2/2004 Pasal 82 | ✅ teks; ⚠️ Pasal 82 merujuk Pasal 159 dan 171 UU 13/2003 — keberlakuannya setelah UU 6/2023 masih diperdebatkan, sehingga kode menyebutnya “batas aman”. |
 | Hari kerja = Senin–Jumat | Konvensi kode | ⚠️ Belum memperhitungkan libur nasional dan cuti bersama. |
 
@@ -66,3 +70,4 @@ tempat angka itu dicek. Bila aturan berubah, perbarui baris di sini **dan** kode
 - **18 Des 2026** — Register dibuat. Koreksi: opsi 15% kini nonaktif secara bawaan dan diberi dasar
   yang benar; batas klaim JKP untuk PHK sebelum 7 Feb 2025 menjadi 3 bulan; teks JKN menyebut bukti PHK
   dan kewajiban iuran selama perselisihan.
+- **18 Des 2026** — Modul bipartit: tenggat 30 hari kerja, status, dan risalah Pasal 6 ditambahkan ke register.

@@ -104,12 +104,12 @@ Legenda: ✅ berjalan · 🧪 beta · 🧱 kerangka jujur (belum fungsional) · 
 | Argumen | ✅ | CRUD argumen (klaim, dasar pasal, bukti, kelemahan); susun 4–6 argumen dengan model |
 | Persiapan saksi | ✅ | Daftar saksi, sumber keterangan, checklist per saksi, dossier dengan model |
 | Cari fakta & pasal | ✅ | Pencarian lokal dokumen + korpus |
+| Bipartit (`/bp`) | ✅ | Para pihak, pokok masalah, log pertemuan, hitung mundur 30 hari kerja (UU 2/2004 Pasal 3), status dan langkah lanjut, risalah isi minimum Pasal 6 → Draf; tanpa API key |
 
 ### Modul penyelesaian yang masih kerangka
 
 | Rute | Modul | Status | Catatan |
 |---|---|---|---|
-| `/bp` | Bipartit | 🧱 | Spesifikasi alur, struktur data, dan tautan terkait |
 | `/md` | Mediasi Disnaker | 🧱 | Spesifikasi alur dan dasar UU 2/2004 |
 | `/ps` | Sidang PHI | 🧱 | Spesifikasi acara sidang dan tenggat |
 | `/bb` | Bukti | 🧱 | Rencana katalog bukti dan matriks |

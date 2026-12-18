@@ -29,6 +29,7 @@ const CaseSettings = lazy(() => import("./pages/case/CaseSettings"));
 const Soon = lazy(() => import("./pages/case/Soon"));
 const Recordings = lazy(() => import("./pages/case/Recordings"));
 const PascaPhk = lazy(() => import("./pages/PascaPhk"));
+const Bipartit = lazy(() => import("./pages/case/Bipartit"));
 
 function Loading() {
   return <div className="page narrow" aria-busy="true"><p className="sm dim">Memuat…</p></div>;
@@ -39,24 +40,6 @@ function Lazy({ children }: { children: ReactNode }) {
 }
 
 const SOON: Record<string, any> = {
-  bp: {
-    title: "Bipartit",
-    eyebrow: "Penyelesaian · tahap 1",
-    blurb: "Catat setiap perundingan bipartit, siapa hadir, apa yang disepakati, dan kapan batas 30 hari kerjanya habis.",
-    planned: [
-      "Log perundingan per pertemuan: tanggal, peserta, usulan tiap pihak",
-      "Hitung mundur batas 30 hari kerja sejak perundingan pertama",
-      "Risalah perundingan siap tanda tangan (syarat pencatatan ke Disnaker)",
-      "Status: sepakat → Perjanjian Bersama, gagal → lanjut mediasi",
-    ],
-    basis: "UU 2/2004 Pasal 3–7: bipartit wajib didahulukan, paling lama 30 hari kerja; hasil sepakat dibuat Perjanjian Bersama dan didaftarkan ke PHI.",
-    schema: [
-      { field: "pertemuan[]", type: "array", note: "Tanggal, tempat, peserta, ringkasan" },
-      { field: "usulan", type: "object", note: "Posisi pekerja vs pengusaha" },
-      { field: "hasil", type: "enum", note: "sepakat | gagal | ditolak berunding" },
-    ],
-    href: { label: "Buat undangan bipartit", to: "dw" },
-  },
   md: {
     title: "Mediasi Disnaker",
     eyebrow: "Penyelesaian · tahap 2",
@@ -191,6 +174,7 @@ function Routes() {
       if (sub === "/dw") return <Drafts />;
       if (sub === "/ar") return <Arguments />;
       if (sub.startsWith("/bs")) return <BedahSaksi />;
+      if (sub === "/bp") return <Bipartit />;
       if (sub === "/a") return <Members />;
       if (sub === "/ph") return <CaseSettings />;
       const key = sub.split("/")[1] || "";
