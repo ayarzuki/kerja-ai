@@ -3,13 +3,18 @@
  * bagi pekerja yang baru terkena PHK.
  *
  * Dasar aturan (dicek Desember 2026; verifikasi ulang bila ada perubahan):
- * - JKP: PP 37/2021 jo. PP 6/2025 — manfaat tunai 60% upah × paling lama 6 bulan,
- *   batas atas upah Rp5.000.000 (Pasal 21); masa iur ≥ 12 bulan dalam 24 bulan,
- *   ≥ 6 bulan berturut-turut; permohonan paling lambat 6 bulan sejak PHK (Pasal 40).
+ * Register lengkap beserta tautan salinan resmi: docs/LEGAL-SOURCES.md.
+ * - JKP: PP 37/2021 jo. PP 6/2025 (berlaku 7 Feb 2025) — manfaat tunai 60% upah × paling
+ *   lama 6 bulan, batas atas upah Rp5.000.000 (Pasal 21); masa iur ≥ 12 bulan dalam 24 bulan
+ *   (Pasal 19); klaim paling lambat 6 bulan sejak PHK (Pasal 40). Untuk PHK sebelum
+ *   7 Feb 2025 berlaku PP 37/2021 asli: 45% × 3 bulan + 25% × 3 bulan, syarat
+ *   6 bulan iuran berturut-turut, dan klaim paling lambat 3 bulan sejak PHK.
  * - JHT: Permenaker 4/2022 — dibayar tunai sekaligus setelah masa tunggu 1 bulan sejak PHK.
  * - PPh 21 final pesangon & JHT: PP 68/2009 Pasal 4 dan Pasal 5.
  * - JKN: Perpres 82/2018 Pasal 27 jo. Perpres 59/2024 — peserta PPU yang di-PHK tetap
- *   dijamin paling lama 6 bulan tanpa iuran.
+ *   dijamin paling lama 6 bulan sejak PHK tanpa iuran (ayat 1), dengan bukti PHK yang
+ *   disampaikan ke BPJS Kesehatan (ayat 2, 2a); selama perselisihan berjalan iuran tetap
+ *   dibayar sampai putusan berkekuatan hukum tetap (ayat 3).
  * - Surat penolakan PHK: PP 35/2021 Pasal 39 ayat (1) — 7 hari kerja.
  * - Bipartit: UU 2/2004 Pasal 3 — paling lama 30 hari kerja.
  */
@@ -246,10 +251,11 @@ export function buildTimeline(i: PascaInput, jkp: JkpResult): Milestone[] {
   if (jkp.eligible) {
     out.push({
       id: "jkp",
-      date: addMonths(phk, 6),
+      // PP 37/2021 asli memberi 3 bulan; PP 6/2025 mengubahnya menjadi 6 bulan sejak PHK.
+      date: addMonths(phk, jkp.regime === "pp6-2025" ? 6 : 3),
       title: "Batas akhir klaim JKP",
       detail: "Lewat dari ini, hak JKP hangus. Ajukan sedini mungkin — uang tunai dibayar bulanan selama 6 bulan setelah klaim diverifikasi.",
-      basis: "PP 6/2025 (perubahan PP 37/2021) Pasal 40",
+      basis: jkp.regime === "pp6-2025" ? "PP 6/2025 (perubahan PP 37/2021) Pasal 40 huruf a" : "PP 37/2021 Pasal 40 huruf a (sebelum diubah PP 6/2025)",
       kind: "deadline",
     });
   }
@@ -257,7 +263,9 @@ export function buildTimeline(i: PascaInput, jkp: JkpResult): Milestone[] {
     id: "jkn",
     date: addMonths(phk, 6),
     title: "Jaminan BPJS Kesehatan tanpa iuran berakhir",
-    detail: "Sebelum tanggal ini, pindah ke peserta mandiri (PBPU), ikut BPJS keluarga, atau ajukan PBI ke Dinas Sosial bila memenuhi syarat.",
+    detail: i.menolakPhk
+      ? "Selama perselisihan PHK berjalan, pemberi kerja dan pekerja tetap membayar iuran sampai ada putusan berkekuatan hukum tetap, jadi tanggal ini bisa bergeser. Siapkan bukti PHK (laporan ke Disnaker, perjanjian bersama, atau putusan PHI) untuk BPJS Kesehatan."
+      : "Butuh bukti PHK ke BPJS Kesehatan: tanda terima laporan PHK dari Disnaker, perjanjian bersama, atau putusan PHI. Sebelum tanggal ini, pindah ke peserta mandiri (PBPU), ikut BPJS keluarga, atau ajukan PBI ke Dinas Sosial bila memenuhi syarat.",
     basis: "Perpres 82/2018 Pasal 27 jo. Perpres 59/2024",
     kind: "deadline",
   });

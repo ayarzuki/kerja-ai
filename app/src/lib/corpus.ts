@@ -33,9 +33,21 @@ export const regulations: Regulation[] = (raw as any).regulations;
 export const articles: Article[] = (raw as any).articles;
 export const CORPUS_META = {
   generatedAt: (raw as any).generatedAt as string,
+  /** Semua sumber yang bisa dicari: pasal peraturan + ringkasan putusan. */
   articles: articles.length,
+  /** Pasal peraturan saja (tanpa ringkasan putusan). */
+  pasal: articles.filter((a) => a.kind !== "PUTUSAN").length,
+  /** Ringkasan amar putusan PHI. */
+  briefs: articles.filter((a) => a.kind === "PUTUSAN").length,
   regulations: regulations.length,
 };
+
+/** Tanggal register sumber hukum (docs/LEGAL-SOURCES.md) terakhir dicek terhadap salinan resmi. */
+export const LEGAL_SOURCES_VERIFIED = "2026-12-18";
+export const LEGAL_SOURCES_URL = "https://github.com/ayarzuki/kerja-ai/blob/main/docs/LEGAL-SOURCES.md";
+
+/** "459 sumber (456 pasal + 3 ringkasan putusan)" */
+export const CORPUS_LABEL = `${CORPUS_META.articles} sumber (${CORPUS_META.pasal} pasal + ${CORPUS_META.briefs} ringkasan putusan)`;
 
 const STOP = new Set(
   `yang dan atau di ke dari untuk pada dengan dalam adalah itu ini akan tidak bisa dapat oleh sebagai juga karena jika maka telah sudah belum bila apabila bagi terhadap antara secara sesuai menurut berdasarkan hal pasal ayat huruf angka sepanjang mengenai adanya ada menjadi dibuat dilakukan diberikan berhak wajib harus paling paling sedikit kurang lebih serta namun tetapi sedangkan yaitu yakni adalah ialah merupakan seorang para kami kita anda saya mereka dia nya pun kah lah per untuknya nya`.split(

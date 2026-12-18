@@ -167,8 +167,8 @@ Rute lama `/su`, `/sm`, `/t`, `/kd` dialihkan ke halaman terdekat (`/r`, `/bs`, 
 | Cakupan UU 6/2023 utuh | ❌ | Baru klaster Pasal 81 |
 | Peraturan turunan lain | ❌ | PP 37/2021, PP 6/2025, PP 68/2009, Permenaker 4/2022, Perpres 59/2024 dihitung di kode tetapi belum masuk korpus |
 
-Catatan akurasi: beberapa copy (README, landing, halaman Docs) masih menyebut “459 pasal”;
-angka itu mencakup 3 ringkasan putusan. Perbaikan copy ada di roadmap.
+Copy di README, landing, Docs dan admin kini menyebut “459 sumber (456 pasal + 3 ringkasan putusan)”.
+Dasar setiap angka di kalkulator dan navigator tercatat di [LEGAL-SOURCES.md](LEGAL-SOURCES.md).
 
 ## I. Infrastruktur dan mutu
 

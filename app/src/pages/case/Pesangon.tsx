@@ -17,7 +17,7 @@ export default function Pesangon() {
     reasonId: "efisiensi-cegah",
     sisaCutiHari: 0,
     biayaPulang: 0,
-    pakai15Persen: true,
+    pakai15Persen: false,
     uangPisah: 0,
   });
   const r = useMemo(() => hitungPesangon(f), [f]);
@@ -61,12 +61,12 @@ export default function Pesangon() {
             )}
             <label className="check">
               <input type="checkbox" checked={f.pakai15Persen} onChange={set("pakai15Persen")} />
-              Tambahkan penggantian perumahan & pengobatan 15%
+              Tambahkan 15% perumahan & pengobatan (aturan lama; hanya bila diatur PK, PP, atau PKB)
             </label>
             <Notice kind="info">
               Upah = pokok + tunjangan tetap. Tunjangan tidak tetap (kehadiran, lembur) tidak masuk dasar pesangon.
             </Notice>
-            <button className="btn sm" onClick={() => setF({ upahPokok: 0, tunjanganTetap: 0, years: 0, months: 0, reasonId: "efisiensi-cegah", sisaCutiHari: 0, biayaPulang: 0, pakai15Persen: true, uangPisah: 0 })}>
+            <button className="btn sm" onClick={() => setF({ upahPokok: 0, tunjanganTetap: 0, years: 0, months: 0, reasonId: "efisiensi-cegah", sisaCutiHari: 0, biayaPulang: 0, pakai15Persen: false, uangPisah: 0 })}>
               <RotateCcw size={13} /> Kosongkan
             </button>
           </div>

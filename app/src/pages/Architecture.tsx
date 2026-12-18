@@ -1,6 +1,6 @@
 import { Shell } from "../components/Shell";
 import { Database, Cpu, ShieldCheck, Code2, Wallet, Network } from "lucide-react";
-import { CORPUS_META } from "../lib/corpus";
+import { CORPUS_META, CORPUS_LABEL } from "../lib/corpus";
 import { Notice } from "../components/ui";
 
 export default function Architecture() {
@@ -73,7 +73,7 @@ export default function Architecture() {
                   <tr><td>Hosting statis</td><td className="muted">Rp0 (Cloudflare Pages free)</td></tr>
                   <tr><td>Server/API</td><td className="muted">Rp0 — tidak ada</td></tr>
                   <tr><td>Database</td><td className="muted">Rp0 — IndexedDB lokal</td></tr>
-                  <tr><td>Korpus</td><td className="muted">{CORPUS_META.articles} pasal, ~371 KB</td></tr>
+                  <tr><td>Korpus</td><td className="muted">{CORPUS_LABEL}, ~371 KB</td></tr>
                   <tr><td>Token model</td><td className="muted">milik pengguna; bisa Rp0 dengan Ollama</td></tr>
                 </tbody>
               </table>

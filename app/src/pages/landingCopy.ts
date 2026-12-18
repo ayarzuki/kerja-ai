@@ -8,17 +8,18 @@ import { CORPUS_META } from "../lib/corpus";
    remember. No hype, no superlatives we cannot back up.
    ========================================================================== */
 
-const N = CORPUS_META.articles;
+const P = CORPUS_META.pasal;
+const B = CORPUS_META.briefs;
 
 export const COPY = {
   id: {
     nav: ["Bayangkan", "Fitur", "Pasca-PHK", "Harga", "FAQ"],
     open: "Buka aplikasi",
     eyebrow: "Gratis · open source · data tetap di perangkat Anda",
-    trust: [`${N} pasal siap dikutip`, "Tanpa akun", "Tanpa biaya langganan"],
+    trust: [`${P} pasal siap dikutip`, "Tanpa akun", "Tanpa biaya langganan"],
     quick: { title: "Cek hak cepat", sub: "Geser angkanya. Hasilnya langsung dihitung di perangkat Anda.", wage: "Upah per bulan", tenure: "Masa kerja", years: "tahun", reason: "Alasan PHK", pes: "Pesangon + UPMK", jkp: "JKP per bulan", jkpNote: "× 6 bulan", more: "Lihat rincian & tenggat lengkap", reasons: [["efisiensi-cegah", "Efisiensi"], ["tutup-rugi", "Perusahaan tutup karena rugi"], ["pelanggaran-sp", "Pelanggaran setelah SP3"]] },
     h1: "Temukan pasal yang menguatkan posisi Anda — sebelum tenggatnya lewat.",
-    lede: `Unggah berkasnya malam ini. Kerja AI membaca setiap halaman, mencocokkannya dengan ${N} pasal UU Ketenagakerjaan, klaster ketenagakerjaan UU Cipta Kerja, dan PP 35/2021, lalu menjawab pertanyaan Anda dengan sitasi yang bisa Anda buka satu per satu. Besok pagi, Anda masuk ruang mediasi dengan pasal di tangan, bukan dugaan.`,
+    lede: `Unggah berkasnya malam ini. Kerja AI membaca setiap halaman, mencocokkannya dengan ${P} pasal UU Ketenagakerjaan, klaster ketenagakerjaan UU Cipta Kerja, PP 35/2021, dan UU PPHI, plus ${B} ringkasan putusan PHI, lalu menjawab pertanyaan Anda dengan sitasi yang bisa Anda buka satu per satu. Besok pagi, Anda masuk ruang mediasi dengan pasal di tangan, bukan dugaan.`,
     cta: "Lihat apa yang bisa dikerjakan",
     cta2: "Coba sekarang, gratis",
     imgK: "Bayangkan ini…",
@@ -46,7 +47,7 @@ export const COPY = {
     ansSub: "Chatbot umum menjawab dari ingatannya, dan ingatan itu bisa salah. Kerja AI membaca berkas Anda dulu, lalu memeriksa ulang setiap kalimat sebelum sampai ke Anda.",
     ansSteps: [
       ["Baca", "Dokumen perkara diurai per halaman, jadi setiap fakta tahu asal halamannya."],
-      ["Cocokkan", `Pertanyaan dicocokkan dengan ${N} pasal dan dokumen Anda, bukan dengan ingatan model.`],
+      ["Cocokkan", `Pertanyaan dicocokkan dengan ${P} pasal, ${B} ringkasan putusan, dan dokumen Anda, bukan dengan ingatan model.`],
       ["Periksa", "Agen kedua menanyakan buktinya untuk setiap kalimat. Yang tidak bisa menunjuk sumber dihapus."],
     ] as [string, string][],
     askQ: "Apakah kontrak klien sudah berubah jadi karyawan tetap?",
@@ -77,7 +78,7 @@ export const COPY = {
     priceK: "Berapa biayanya?",
     priceH: "Nol rupiah. Ini alasannya.",
     priceSub: "Kerja AI dibuat sebagai alat bantu terbuka, bukan bisnis langganan. Pencarian pasal, kalkulator pesangon, dan navigator pasca-PHK berjalan tanpa API key. Untuk jawaban yang dianalisis, Anda hanya membayar token ke provider AI pilihan Anda, atau tidak sama sekali dengan Ollama lokal.",
-    priceList: ["Semua fitur inti", `${N} pasal dibundel, bisa dipakai offline`, "Navigator pasca-PHK tanpa API key", "Multi-agen + verifikasi sitasi", "Bisa di-deploy sendiri"],
+    priceList: ["Semua fitur inti", `${P} pasal dibundel, bisa dipakai offline`, "Navigator pasca-PHK tanpa API key", "Multi-agen + verifikasi sitasi", "Bisa di-deploy sendiri"],
     priceBtn: "Mulai sekarang",
     perMonth: "per bulan, tanpa batas perkara.",
 
@@ -98,10 +99,10 @@ export const COPY = {
     nav: ["Imagine", "Features", "After a layoff", "Pricing", "FAQ"],
     open: "Open app",
     eyebrow: "Free · open source · your data stays on your device",
-    trust: [`${N} articles ready to cite`, "No account", "No subscription"],
+    trust: [`${P} articles ready to cite`, "No account", "No subscription"],
     quick: { title: "Quick rights check", sub: "Drag the numbers. Everything is computed on your device.", wage: "Monthly wage", tenure: "Years of service", years: "years", reason: "Termination reason", pes: "Severance + UPMK", jkp: "JKP per month", jkpNote: "× 6 months", more: "See full breakdown & deadlines", reasons: [["efisiensi-cegah", "Efficiency"], ["tutup-rugi", "Company closed due to losses"], ["pelanggaran-sp", "Misconduct after 3rd warning"]] },
     h1: "Find the article that strengthens your position — before the deadline passes.",
-    lede: `Upload the file tonight. Kerja AI reads every page, matches it against ${N} articles of the Manpower Law, the labour cluster of the Job Creation Law and PP 35/2021, and answers your questions with citations you can open one by one. Tomorrow morning you walk into mediation with the law in hand, not a hunch.`,
+    lede: `Upload the file tonight. Kerja AI reads every page, matches it against ${P} articles of the Manpower Law, the labour cluster of the Job Creation Law, PP 35/2021 and the Industrial Disputes Law, plus ${B} court ruling summaries, and answers your questions with citations you can open one by one. Tomorrow morning you walk into mediation with the law in hand, not a hunch.`,
     cta: "See what it can do",
     cta2: "Try it now, free",
     imgK: "Imagine this…",
@@ -129,7 +130,7 @@ export const COPY = {
     ansSub: "General chatbots answer from memory, and memory can be wrong. Kerja AI reads your file first, then re-checks every sentence before you see it.",
     ansSteps: [
       ["Read", "Case documents are broken down page by page, so every fact knows where it came from."],
-      ["Match", `Your question is matched against ${N} articles and your documents, not the model's memory.`],
+      ["Match", `Your question is matched against ${P} articles, ${B} ruling summaries and your documents, not the model's memory.`],
       ["Check", "A second agent asks for the proof behind every sentence. Anything without a source is deleted."],
     ] as [string, string][],
     askQ: "Has my client's contract become permanent employment?",
@@ -160,7 +161,7 @@ export const COPY = {
     priceK: "What does it cost?",
     priceH: "Nothing. Here's why.",
     priceSub: "Kerja AI is an open tool, not a subscription business. Article search, the severance calculator and the after-layoff navigator run without an API key. For analysed answers you only pay tokens to the AI provider you pick — or nothing with local Ollama.",
-    priceList: ["All core features", `${N} articles bundled, works offline`, "After-layoff navigator, no API key", "Multi-agent + citation checks", "Self-hostable"],
+    priceList: ["All core features", `${P} articles bundled, works offline`, "After-layoff navigator, no API key", "Multi-agent + citation checks", "Self-hostable"],
     priceBtn: "Start now",
     perMonth: "per month, unlimited cases.",
 
