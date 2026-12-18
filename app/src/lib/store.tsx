@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { Bipartit, Case, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
+import type { Bipartit, Case, Mediasi, ChatMsg, Doc, Draft, Lang, Settings, TimelineEvent } from "./types";
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
 
@@ -10,6 +10,7 @@ interface State {
   timeline: TimelineEvent[];
   drafts: Draft[];
   bipartit: Bipartit[];
+  mediasi: Mediasi[];
   activeCaseId: string | null;
   settings: Settings;
   hydrated: boolean;
@@ -22,6 +23,7 @@ const EMPTY: State = {
   timeline: [],
   drafts: [],
   bipartit: [],
+  mediasi: [],
   activeCaseId: null,
   settings: DEFAULT_SETTINGS,
   hydrated: false,
@@ -118,6 +120,7 @@ interface Ctx extends State {
   updateDraft: (id: string, body: string) => void;
   deleteDraft: (id: string) => void;
   saveBipartit: (b: Omit<Bipartit, "updatedAt">) => void;
+  saveMediasi: (m: Omit<Mediasi, "updatedAt">) => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
@@ -203,6 +206,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           timeline: s.timeline.filter((e) => e.caseId !== id),
           drafts: s.drafts.filter((d) => d.caseId !== id),
           bipartit: s.bipartit.filter((b) => b.caseId !== id),
+          mediasi: s.mediasi.filter((m) => m.caseId !== id),
           activeCaseId: s.activeCaseId === id ? null : s.activeCaseId,
         })),
       setActiveCase: (id) => patch({ activeCaseId: id }),
@@ -231,6 +235,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           bipartit: [...s.bipartit.filter((x) => x.caseId !== b.caseId), { ...b, updatedAt: Date.now() }],
+        })),
+      saveMediasi: (m) =>
+        setState((s) => ({
+          ...s,
+          mediasi: [...s.mediasi.filter((x) => x.caseId !== m.caseId), { ...m, updatedAt: Date.now() }],
         })),
       reset: () => {
         setState(seed());

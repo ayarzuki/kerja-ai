@@ -105,12 +105,12 @@ Legenda: ✅ berjalan · 🧪 beta · 🧱 kerangka jujur (belum fungsional) · 
 | Persiapan saksi | ✅ | Daftar saksi, sumber keterangan, checklist per saksi, dossier dengan model |
 | Cari fakta & pasal | ✅ | Pencarian lokal dokumen + korpus |
 | Bipartit (`/bp`) | ✅ | Para pihak, pokok masalah, log pertemuan, hitung mundur 30 hari kerja (UU 2/2004 Pasal 3), status dan langkah lanjut, risalah isi minimum Pasal 6 → Draf; tanpa API key |
+| Mediasi (`/md`) | ✅ | Pencatatan, pelimpahan, sidang, anjuran dan jawaban; tenggat UU 2/2004 Pasal 10, 13 ayat (2) huruf b–e, 15; "dianggap menolak" bila lewat; tanpa API key |
 
 ### Modul penyelesaian yang masih kerangka
 
 | Rute | Modul | Status | Catatan |
 |---|---|---|---|
-| `/md` | Mediasi Disnaker | 🧱 | Spesifikasi alur dan dasar UU 2/2004 |
 | `/ps` | Sidang PHI | 🧱 | Spesifikasi acara sidang dan tenggat |
 | `/bb` | Bukti | 🧱 | Rencana katalog bukti dan matriks |
 | `/ba` | Risalah & Perjanjian Bersama | 🧱 | Rencana templat dan pendaftaran |

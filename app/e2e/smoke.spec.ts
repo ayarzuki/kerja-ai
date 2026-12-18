@@ -123,3 +123,27 @@ test("bipartit: catat pertemuan, hitung mundur, risalah, bertahan setelah reload
   await page.goto(`/#${base}`);
   await expect(page.getByTestId("overview-bipartit")).toContainText("1 pertemuan");
 });
+
+test("mediasi: tenggat muncul dari pelimpahan dan sidang, bertahan setelah reload", async ({ page }) => {
+  const base = await openDemoCase(page);
+  await page.goto(`/#${base}/md`);
+  await expect(page.getByRole("heading", { name: "Mediasi Disnaker", exact: true })).toBeVisible();
+
+  await page.getByLabel("Tanggal pelimpahan ke mediator").fill("2025-02-10");
+  await expect(page.getByTestId("md-deadline-sidang-pertama")).toContainText("2025-02-19");
+  await expect(page.getByTestId("md-deadline-mediator-selesai")).toContainText("2025-03-24");
+
+  await page.getByRole("button", { name: "Sidang", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Tanggal sidang").fill("2025-02-17");
+  await dialog.getByRole("button", { name: "Simpan sidang" }).click();
+  await expect(page.getByTestId("md-sidang")).toHaveCount(1);
+  await expect(page.getByTestId("md-deadline-anjuran")).toContainText("2025-03-03");
+  await expect(page.getByTestId("md-deadline-sidang-pertama")).toContainText("terpenuhi");
+
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect(page.getByTestId("md-sidang")).toHaveCount(1);
+  await page.goto(`/#${base}`);
+  await expect(page.getByTestId("overview-mediasi")).toContainText("1 sidang");
+});

@@ -30,6 +30,7 @@ const Soon = lazy(() => import("./pages/case/Soon"));
 const Recordings = lazy(() => import("./pages/case/Recordings"));
 const PascaPhk = lazy(() => import("./pages/PascaPhk"));
 const Bipartit = lazy(() => import("./pages/case/Bipartit"));
+const Mediasi = lazy(() => import("./pages/case/Mediasi"));
 
 function Loading() {
   return <div className="page narrow" aria-busy="true"><p className="sm dim">Memuat…</p></div>;
@@ -40,24 +41,6 @@ function Lazy({ children }: { children: ReactNode }) {
 }
 
 const SOON: Record<string, any> = {
-  md: {
-    title: "Mediasi Disnaker",
-    eyebrow: "Penyelesaian · tahap 2",
-    blurb: "Siapkan pencatatan perselisihan, ikuti sidang mediasi, dan tanggapi anjuran mediator tepat waktu.",
-    planned: [
-      "Formulir pencatatan perselisihan ke Disnaker + lampiran risalah bipartit",
-      "Jadwal sidang mediasi dan catatan per pertemuan",
-      "Anjuran tertulis mediator dan batas jawaban 10 hari kerja",
-      "Pilihan lanjut: Perjanjian Bersama atau gugatan PHI",
-    ],
-    basis: "UU 2/2004 Pasal 8–16: mediator menyelesaikan tugas paling lama 30 hari kerja; para pihak menjawab anjuran paling lama 10 hari kerja.",
-    schema: [
-      { field: "pencatatan", type: "object", note: "Tanggal, instansi, nomor" },
-      { field: "sidang[]", type: "array", note: "Tanggal + catatan" },
-      { field: "anjuran", type: "object", note: "Isi, tanggal terima, jawaban" },
-    ],
-    href: { label: "Lihat kronologi", to: "k" },
-  },
   ps: {
     title: "Sidang PHI",
     eyebrow: "Penyelesaian · tahap 3",
@@ -175,6 +158,7 @@ function Routes() {
       if (sub === "/ar") return <Arguments />;
       if (sub.startsWith("/bs")) return <BedahSaksi />;
       if (sub === "/bp") return <Bipartit />;
+      if (sub === "/md") return <Mediasi />;
       if (sub === "/a") return <Members />;
       if (sub === "/ph") return <CaseSettings />;
       const key = sub.split("/")[1] || "";
