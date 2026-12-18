@@ -175,3 +175,55 @@ export interface Phi {
   status: "berjalan" | "putus" | "kasasi" | "inkracht";
   updatedAt: number;
 }
+
+export type BuktiStatus = "ada" | "perlu-salinan" | "sengketa";
+
+/** Hak atau dalil yang dibuktikan; baris pada matriks bukti. */
+export interface Klaim {
+  id: string;
+  label: string;
+}
+
+export interface Bukti {
+  id: string;
+  /** P = penggugat/pekerja, T = tergugat/pengusaha. Kode tampil sebagai P-1, T-2, dst. */
+  pihak: "P" | "T";
+  nomor: number;
+  jenis: string;
+  uraian: string;
+  asal: string;
+  /** Dokumen perkara (Doc.id) yang memuat bukti ini, bila ada. */
+  docId: string;
+  halaman: string;
+  status: BuktiStatus;
+  /** Klaim.id yang didukung. */
+  klaim: string[];
+}
+
+export interface Pembuktian {
+  caseId: string;
+  klaim: Klaim[];
+  bukti: Bukti[];
+  updatedAt: number;
+}
+
+export type ChecklistTahap = "phk" | "bipartit" | "mediasi" | "phi";
+
+export interface ChecklistItem {
+  id: string;
+  tahap: ChecklistTahap;
+  label: string;
+  /** Dasar hukum terverifikasi dari korpus; kosong untuk langkah praktis. */
+  basis: string;
+  pic: string;
+  /** Tenggat manual (YYYY-MM-DD); bila kosong, tenggat otomatis dari modul tahap dipakai bila ada. */
+  tenggat: string;
+  done: boolean;
+  custom?: boolean;
+}
+
+export interface Checklist {
+  caseId: string;
+  items: ChecklistItem[];
+  updatedAt: number;
+}
