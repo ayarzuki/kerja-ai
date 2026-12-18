@@ -99,3 +99,25 @@ export interface ProviderPreset {
   note?: string;
   free?: boolean;
 }
+
+export interface BipartitMeeting {
+  id: string;
+  date: string;
+  place: string;
+  attendees: string;
+  usulanPekerja: string;
+  usulanPengusaha: string;
+  hasil: string;
+}
+
+export interface Bipartit {
+  caseId: string;
+  /** Nama lengkap dan alamat pihak pekerja (UU 2/2004 Pasal 6 ayat (2) huruf a). */
+  pihakPekerja: string;
+  pihakPengusaha: string;
+  /** Pokok masalah atau alasan perselisihan (huruf c). */
+  pokok: string;
+  status: "berjalan" | "sepakat" | "gagal" | "ditolak";
+  meetings: BipartitMeeting[];
+  updatedAt: number;
+}

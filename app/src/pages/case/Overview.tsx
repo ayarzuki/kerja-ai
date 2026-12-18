@@ -6,6 +6,8 @@ import {
 import { Link, usePath } from "../../lib/router";
 import { useApp } from "../../lib/store";
 import { searchCorpus } from "../../lib/corpus";
+import { BIPARTIT_STATUS, bipartitCountdown } from "../../lib/bipartit";
+import { todayISO } from "../../lib/workdays";
 
 export default function CaseOverview() {
   const app = useApp();
@@ -31,6 +33,8 @@ export default function CaseOverview() {
     { ok: app.caseDrafts.length > 0, label: "Draf surat/argumen dibuat", to: `/p/${c.id}/dw` },
   ];
   const done = checks.filter((x) => x.ok).length;
+  const bp = app.bipartit.find((b) => b.caseId === c.id);
+  const bpCd = bp ? bipartitCountdown(bp, todayISO()) : null;
 
   return (
     <div className="page">
@@ -67,6 +71,16 @@ export default function CaseOverview() {
           );
         })}
       </div>
+
+      {bp && (
+        <Link to={`/p/${c.id}/bp`} className="card pad hover" style={{ marginBottom: 18, display: "block" }} data-testid="overview-bipartit">
+          <div className="spread"><span className="eyebrow">Bipartit</span><span className="badge">{BIPARTIT_STATUS[bp.status].label}</span></div>
+          <p className="sm" style={{ marginTop: 6 }}>
+            {bp.meetings.length} pertemuan
+            {bpCd && bp.status === "berjalan" && (bpCd.left >= 0 ? ` · ${bpCd.left} hari kerja tersisa sampai ${bpCd.deadline}` : ` · lewat batas 30 hari kerja (${bpCd.deadline})`)}
+          </p>
+        </Link>
+      )}
 
       <div className="grid-2">
         <div className="stack-4">
