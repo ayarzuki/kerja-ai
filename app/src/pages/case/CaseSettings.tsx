@@ -10,9 +10,14 @@ export default function CaseSettings() {
   const path = usePath();
   const caseId = path.match(/^\/p\/([^/]+)/)?.[1] ?? "";
   const c = app.cases.find((x) => x.id === caseId);
-  const [del, setDel] = useState(false);
   if (!c) return <div className="page"><p className="muted">Perkara tidak ditemukan.</p></div>;
+  // key: form direset bila berpindah perkara; hook dipanggil tanpa syarat di komponen anak.
+  return <CaseSettingsForm key={c.id} c={c} />;
+}
 
+function CaseSettingsForm({ c }: { c: Case }) {
+  const app = useApp();
+  const [del, setDel] = useState(false);
   const [f, setF] = useState(c);
   const set = (k: keyof Case) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setF((v) => ({ ...v, [k]: e.target.value }));

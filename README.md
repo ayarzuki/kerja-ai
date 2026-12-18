@@ -48,6 +48,18 @@ npm run build      # dist/
 npm run preview
 ```
 
+Tes:
+
+```bash
+cd app
+npm test            # unit test (Vitest): pesangon vs teks PP 35/2021, JKP, PPh 21, korpus, aset
+npm run build && npm run check:assets   # rujukan 404, C2PA, anggaran ukuran JS
+npx playwright install chromium         # sekali saja
+npm run test:e2e    # smoke E2E (Playwright) terhadap build produksi
+```
+
+CI (GitHub Actions, `.github/workflows/ci.yml`) menjalankan semuanya di setiap PR.
+
 Deploy statis (contoh Cloudflare Pages):
 
 ```bash
