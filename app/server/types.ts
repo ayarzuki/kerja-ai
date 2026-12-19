@@ -30,12 +30,4 @@ export interface R2Like {
 export interface Env {
   DB: D1Like;
   FILES: R2Like;
-  /** Alamat publik aplikasi untuk tautan di email, mis. https://kerja-ai.cv */
-  APP_URL?: string;
-  /** Pengirim email. Kosong berarti login email belum dikonfigurasi. */
-  EMAIL_FROM?: string;
-  /** Kunci API Resend (secret). Hanya dipakai bila diisi. */
-  RESEND_API_KEY?: string;
-  /** "1" hanya untuk pengembangan lokal: tautan masuk dikembalikan di respons, tanpa email. */
-  DEV_LOGIN_ECHO?: string;
 }

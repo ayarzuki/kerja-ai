@@ -9,7 +9,6 @@ const Korpus = lazy(() => import("./pages/Korpus"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Architecture = lazy(() => import("./pages/Architecture"));
 const Akun = lazy(() => import("./pages/Akun"));
-const Masuk = lazy(() => import("./pages/Akun").then((m) => ({ default: m.Masuk })));
 const Login = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Login })));
 const Terms = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Terms })));
 const Privacy = lazy(() => import("./pages/LegalLogin").then((m) => ({ default: m.Privacy })));
@@ -63,7 +62,6 @@ function Routes() {
   if (clean === "/arsitektur") return <Architecture />;
   if (clean === "/settings") return <SettingsPage />;
   if (clean === "/akun") return <Akun />;
-  if (clean === "/masuk") return <Masuk />;
   if (clean === "/admin") return <Admin />;
   if (clean === "/pasca-phk" || clean === "/phk") return <Shell><Lazy><PascaPhk /></Lazy></Shell>;
 

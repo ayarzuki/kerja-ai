@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { Cloud, LogOut, Mail, RefreshCw, Trash2 } from "lucide-react";
+import { Cloud, KeyRound, LogOut, Mail, RefreshCw, Trash2 } from "lucide-react";
 import { Shell } from "../components/Shell";
 import { Confirm, Notice } from "../components/ui";
 import { useApp } from "../lib/store";
-import { navigate, query, usePath } from "../lib/router";
 import { collectLocal, type WorkspaceData } from "../lib/backup";
 import { ApiError, createApi, resolveConflict, runSync, type SyncOutcome, type User } from "../lib/syncClient";
 
@@ -30,7 +29,9 @@ export default function Akun() {
   const [status, setStatus] = useState<Status>("loading");
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
-  const [sent, setSent] = useState<{ to: string; devLink?: string } | null>(null);
+  const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"masuk" | "daftar">("masuk");
+  const [pw, setPw] = useState({ current: "", next: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<SyncOutcome | null>(null);
@@ -71,12 +72,30 @@ export default function Akun() {
     }
   };
 
-  const request = async () => {
+  const submit = async () => {
     setBusy(true);
     setError("");
     try {
-      const r = await api.requestLogin(email);
-      setSent({ to: email.trim().toLowerCase(), devLink: r.devLink });
+      const u = mode === "daftar" ? await api.register(email, password) : await api.login(email, password);
+      setUser(u);
+      setStatus("signed_in");
+      setPassword("");
+      app.toast(mode === "daftar" ? `Akun dibuat untuk ${u.email}.` : `Masuk sebagai ${u.email}.`);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "email_taken") setMode("masuk");
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changePassword = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.changePassword(pw.current, pw.next);
+      setPw({ current: "", next: "" });
+      app.toast("Kata sandi diganti. Perangkat lain perlu masuk lagi.");
     } catch (e) {
       setError(message(e));
     } finally {
@@ -115,7 +134,7 @@ export default function Akun() {
           <div>
             <div className="eyebrow">Akun</div>
             <h1>Akun & sinkron</h1>
-            <p className="sub">Opsional. Masuk dengan email untuk menyimpan salinan perkara di server dan membukanya di perangkat lain. Tanpa akun, Kerja AI tetap berjalan penuh di browser ini.</p>
+            <p className="sub">Opsional. Masuk dengan email dan kata sandi untuk menyimpan salinan perkara di server dan membukanya di perangkat lain. Tanpa akun, Kerja AI tetap berjalan penuh di browser ini.</p>
           </div>
         </div>
 
@@ -127,21 +146,19 @@ export default function Akun() {
 
         {status === "signed_out" && (
           <div className="card" data-testid="akun-masuk">
-            <div className="card-hd"><span className="eyebrow">Masuk atau daftar</span><Mail size={14} className="dim" /></div>
-            <div className="card-bd stack-3">
-              {sent ? (
-                <>
-                  <p className="sm">Kami mengirim tautan masuk ke <b>{sent.to}</b>. Buka email itu di perangkat ini; tautan berlaku 15 menit dan hanya sekali pakai.</p>
-                  {sent.devLink && <a className="btn sm" href={sent.devLink}>Buka tautan (mode pengembangan)</a>}
-                  <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setSent(null)}>Pakai email lain</button>
-                </>
-              ) : (
-                <form className="stack-3" onSubmit={(e) => { e.preventDefault(); void request(); }}>
-                  <input className="input" type="email" required aria-label="Email" placeholder="nama@contoh.id" value={email} onChange={(e) => setEmail(e.target.value)} />
-                  <button className="btn primary" disabled={busy} style={{ alignSelf: "flex-start" }}>Kirim tautan masuk</button>
-                  <p className="xs dim">Tanpa kata sandi. Akun dibuat otomatis saat pertama masuk.</p>
-                </form>
-              )}
+            <div className="card-hd"><span className="eyebrow">{mode === "daftar" ? "Daftar akun" : "Masuk"}</span><Mail size={14} className="dim" /></div>
+            <div className="card-bd">
+              <form className="stack-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+                <input className="input" type="email" required autoComplete="email" aria-label="Email" placeholder="nama@contoh.id" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input className="input" type="password" required minLength={mode === "daftar" ? 8 : undefined} autoComplete={mode === "daftar" ? "new-password" : "current-password"} aria-label="Kata sandi" placeholder={mode === "daftar" ? "Minimal 8 karakter" : "Kata sandi"} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn primary" disabled={busy}>{mode === "daftar" ? "Daftar" : "Masuk"}</button>
+                  <button type="button" className="btn ghost sm" onClick={() => { setMode(mode === "daftar" ? "masuk" : "daftar"); setError(""); }}>
+                    {mode === "daftar" ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
+                  </button>
+                </div>
+                <p className="xs dim">Lupa kata sandi belum bisa dipulihkan lewat email. Simpan kata sandi Anda baik-baik; data di perangkat ini tetap aman walau Anda tidak masuk.</p>
+              </form>
             </div>
           </div>
         )}
@@ -185,6 +202,17 @@ export default function Akun() {
             )}
 
             <div className="card">
+              <div className="card-hd"><span className="eyebrow">Ganti kata sandi</span><KeyRound size={14} className="dim" /></div>
+              <div className="card-bd">
+                <form className="stack-3" onSubmit={(e) => { e.preventDefault(); void changePassword(); }}>
+                  <input className="input" type="password" required autoComplete="current-password" aria-label="Kata sandi lama" placeholder="Kata sandi lama" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} />
+                  <input className="input" type="password" required minLength={8} autoComplete="new-password" aria-label="Kata sandi baru" placeholder="Kata sandi baru, minimal 8 karakter" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
+                  <div><button className="btn" disabled={busy}>Ganti kata sandi</button></div>
+                </form>
+              </div>
+            </div>
+
+            <div className="card">
               <div className="card-hd"><span className="eyebrow">Akun</span></div>
               <div className="card-bd row wrap" style={{ gap: 8 }}>
                 <button className="btn" onClick={() => void logout()}><LogOut size={14} /> Keluar</button>
@@ -203,38 +231,6 @@ export default function Akun() {
           onOk={() => void deleteAccount()}
         />
       )}
-    </Shell>
-  );
-}
-
-/** Tujuan tautan di email: #/masuk?token=… */
-export function Masuk() {
-  const app = useApp();
-  const path = usePath();
-  const token = query(path).get("token");
-  const [error, setError] = useState(token ? "" : "Tautan tidak lengkap.");
-  useEffect(() => {
-    if (!token) return;
-    api.verify(token).then(
-      (u) => {
-        app.toast(`Masuk sebagai ${u.email}.`);
-        navigate("/akun", true);
-      },
-      (e) => setError(message(e)),
-    );
-    // hanya sekali saat halaman dibuka
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  return (
-    <Shell>
-      <div className="page narrow">
-        <h1>Masuk</h1>
-        {error ? (
-          <div className="stack-3"><Notice kind="danger">{error}</Notice><button className="btn" style={{ alignSelf: "flex-start" }} onClick={() => navigate("/akun")}>Minta tautan baru</button></div>
-        ) : (
-          <p className="sm muted">Memeriksa tautan…</p>
-        )}
-      </div>
     </Shell>
   );
 }

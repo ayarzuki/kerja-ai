@@ -37,8 +37,7 @@ function apply(w: WorkspaceData, o: SyncOutcome): WorkspaceData {
 }
 
 async function signIn(api: ReturnType<typeof createApi>) {
-  const { devLink } = await api.requestLogin("budi@contoh.id");
-  await api.verify(devLink!.split("token=")[1]);
+  await api.register("budi@contoh.id", "rahasia-kuat-123").catch(() => api.login("budi@contoh.id", "rahasia-kuat-123"));
 }
 
 describe("sinkron dua perangkat", () => {

@@ -1,23 +1,25 @@
--- Kerja AI server tahap 1: akun (login lewat tautan email) dan sinkron perkara.
+-- Kerja AI server tahap 1: akun (email + kata sandi) dan sinkron perkara.
 -- Jalankan: npx wrangler d1 migrations apply kerja-ai --remote
 
+-- Kata sandi disimpan sebagai PBKDF2-SHA256 (salt acak per pengguna). Kata sandi asli tidak pernah disimpan.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  password_salt TEXT NOT NULL,
+  password_iter INTEGER NOT NULL,
   created_at INTEGER NOT NULL
 );
 
--- Token tautan masuk. Hanya hash SHA-256 yang disimpan; token asli hanya ada di email.
-CREATE TABLE IF NOT EXISTS login_tokens (
-  token_hash TEXT PRIMARY KEY,
+-- Percobaan masuk, untuk membatasi tebakan kata sandi.
+CREATE TABLE IF NOT EXISTS login_attempts (
   email TEXT NOT NULL,
   ip TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL,
-  used_at INTEGER
+  ok INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS idx_login_tokens_email ON login_tokens (email, created_at);
-CREATE INDEX IF NOT EXISTS idx_login_tokens_ip ON login_tokens (ip, created_at);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_email ON login_attempts (email, created_at);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_ip ON login_attempts (ip, created_at);
 
 -- Sesi. Cookie berisi token; tabel berisi hash-nya.
 CREATE TABLE IF NOT EXISTS sessions (

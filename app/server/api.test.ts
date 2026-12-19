@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handle, LIMIT_PER_EMAIL, TOKEN_TTL_MS } from "./api";
+import { FAIL_LIMIT_EMAIL, FAIL_WINDOW_MS, REGISTER_LIMIT_IP, handle } from "./api";
 import { testEnv } from "./testing";
 import type { Env } from "./types";
 
@@ -15,86 +15,86 @@ function req(method: string, path: string, opts: { body?: unknown; cookie?: stri
   return new Request(ORIGIN + path, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
 }
 
+const PW = "rahasia-kuat-123";
+
 async function login(env: Env, email = "budi@contoh.id", now = T0): Promise<string> {
-  const r = await handle(req("POST", "/api/auth/request", { body: { email } }), env, now);
+  let r = await handle(req("POST", "/api/auth/register", { body: { email, password: PW } }), env, now);
+  if (r.status === 409) r = await handle(req("POST", "/api/auth/login", { body: { email, password: PW } }), env, now);
   expect(r.status).toBe(200);
-  const { devLink } = (await r.json()) as { devLink: string };
-  const token = new URL(devLink.replace("#/", "")).searchParams.get("token")!;
-  const v = await handle(req("POST", "/api/auth/verify", { body: { token } }), env, now);
-  expect(v.status).toBe(200);
-  const cookie = v.headers.get("set-cookie")!;
+  const cookie = r.headers.get("set-cookie")!;
   expect(cookie).toMatch(/HttpOnly; Secure; SameSite=Lax/);
   return cookie.split(";")[0];
 }
 
-describe("auth", () => {
-  it("tautan masuk: token di fragmen, sekali pakai, sesi lewat cookie", async () => {
+describe("auth email + kata sandi", () => {
+  it("daftar, masuk, keluar; kata sandi tidak disimpan apa adanya", async () => {
     const env = testEnv();
-    const r = await handle(req("POST", "/api/auth/request", { body: { email: " Budi@Contoh.ID " } }), env, T0);
-    const { devLink } = (await r.json()) as { devLink: string };
-    expect(devLink.startsWith(`${ORIGIN}/#/masuk?token=`)).toBe(true);
-    const token = devLink.split("token=")[1];
-    // hanya hash yang tersimpan
-    expect(JSON.stringify(env.DB.db.prepare("SELECT * FROM login_tokens").all())).not.toContain(token);
-
-    const v = await handle(req("POST", "/api/auth/verify", { body: { token } }), env, T0 + 1000);
-    const { user } = (await v.json()) as { user: { email: string } };
-    expect(user.email).toBe("budi@contoh.id");
-    const cookie = v.headers.get("set-cookie")!.split(";")[0];
-
-    const again = await handle(req("POST", "/api/auth/verify", { body: { token } }), env, T0 + 2000);
-    expect(again.status).toBe(400);
-
-    const me = await handle(req("GET", "/api/auth/me", { cookie }), env, T0 + 3000);
-    expect(me.status).toBe(200);
-    await handle(req("POST", "/api/auth/logout", { cookie }), env, T0 + 4000);
-    expect((await handle(req("GET", "/api/auth/me", { cookie }), env, T0 + 5000)).status).toBe(401);
-  });
-
-  it("token kedaluwarsa ditolak; email yang sama memakai akun yang sama", async () => {
-    const env = testEnv();
-    const r = await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0);
-    const token = ((await r.json()) as { devLink: string }).devLink.split("token=")[1];
-    expect((await handle(req("POST", "/api/auth/verify", { body: { token } }), env, T0 + TOKEN_TTL_MS + 1)).status).toBe(400);
-    await login(env, "a@b.id", T0 + 1);
-    await login(env, "a@b.id", T0 + 2);
-    expect(env.DB.db.prepare("SELECT COUNT(*) AS n FROM users").get()).toEqual({ n: 1 });
-  });
-
-  it("menolak email tidak valid, tanpa header CSRF, dan asal lain", async () => {
-    const env = testEnv();
-    expect((await handle(req("POST", "/api/auth/request", { body: { email: "bukan-email" } }), env, T0)).status).toBe(400);
-    expect((await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" }, csrf: false }), env, T0)).status).toBe(403);
-    expect((await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" }, origin: "https://jahat.test" }), env, T0)).status).toBe(403);
-  });
-
-  it("membatasi permintaan per email per jam", async () => {
-    const env = testEnv();
-    for (let i = 0; i < LIMIT_PER_EMAIL; i++) expect((await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0 + i)).status).toBe(200);
-    expect((await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0 + 10)).status).toBe(429);
-    expect((await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0 + 61 * 60 * 1000)).status).toBe(200);
-  });
-
-  it("tanpa layanan email: 503 dan token tidak disimpan", async () => {
-    const env = testEnv({ DEV_LOGIN_ECHO: undefined });
-    const r = await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0);
-    expect(r.status).toBe(503);
-    expect(env.DB.db.prepare("SELECT COUNT(*) AS n FROM login_tokens").get()).toEqual({ n: 0 });
-  });
-
-  it("Resend dipanggil dengan tautan di isi email", async () => {
-    const env = testEnv({ DEV_LOGIN_ECHO: undefined, RESEND_API_KEY: "re_test", EMAIL_FROM: "Kerja AI <masuk@kerja-ai.cv>" });
-    let sent: { url: string; body: { to: string[]; text: string } } | null = null;
-    const fetcher = (async (url: string, init: RequestInit) => {
-      sent = { url, body: JSON.parse(String(init.body)) };
-      return new Response("{}", { status: 200 });
-    }) as unknown as typeof fetch;
-    const r = await handle(req("POST", "/api/auth/request", { body: { email: "a@b.id" } }), env, T0, fetcher);
+    const r = await handle(req("POST", "/api/auth/register", { body: { email: " Budi@Contoh.ID ", password: PW } }), env, T0);
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ ok: true });
-    expect(sent!.url).toBe("https://api.resend.com/emails");
-    expect(sent!.body.to).toEqual(["a@b.id"]);
-    expect(sent!.body.text).toContain("https://kerja-ai.test/#/masuk?token=");
+    expect(((await r.json()) as { user: { email: string } }).user.email).toBe("budi@contoh.id");
+    expect(JSON.stringify(env.DB.db.prepare("SELECT * FROM users").all())).not.toContain(PW);
+
+    const again = await handle(req("POST", "/api/auth/register", { body: { email: "budi@contoh.id", password: PW } }), env, T0);
+    expect(again.status).toBe(409);
+
+    const li = await handle(req("POST", "/api/auth/login", { body: { email: "BUDI@contoh.id", password: PW } }), env, T0 + 1000);
+    expect(li.status).toBe(200);
+    const cookie = li.headers.get("set-cookie")!.split(";")[0];
+    expect((await handle(req("GET", "/api/auth/me", { cookie }), env, T0 + 2000)).status).toBe(200);
+    await handle(req("POST", "/api/auth/logout", { cookie }), env, T0 + 3000);
+    expect((await handle(req("GET", "/api/auth/me", { cookie }), env, T0 + 4000)).status).toBe(401);
+  });
+
+  it("kata sandi salah dan email tak terdaftar mendapat pesan yang sama", async () => {
+    const env = testEnv();
+    await login(env);
+    const wrong = await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: "salah-salah" } }), env, T0);
+    const unknown = await handle(req("POST", "/api/auth/login", { body: { email: "tidak@ada.id", password: "salah-salah" } }), env, T0);
+    expect(wrong.status).toBe(401);
+    expect(unknown.status).toBe(401);
+    expect(await wrong.json()).toEqual(await unknown.json());
+  });
+
+  it("membatasi tebakan kata sandi per email selama 15 menit", async () => {
+    const env = testEnv();
+    await login(env);
+    for (let i = 0; i < FAIL_LIMIT_EMAIL; i++) expect((await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: `salah-${i}xx` } }), env, T0 + i)).status).toBe(401);
+    // kata sandi benar pun ditolak selama dikunci
+    expect((await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: PW } }), env, T0 + 10)).status).toBe(429);
+    expect((await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: PW } }), env, T0 + FAIL_WINDOW_MS + 10)).status).toBe(200);
+  });
+
+  it("menolak email/kata sandi tidak valid, tanpa header CSRF, dan asal lain", async () => {
+    const env = testEnv();
+    expect((await handle(req("POST", "/api/auth/register", { body: { email: "bukan-email", password: PW } }), env, T0)).status).toBe(400);
+    expect((await handle(req("POST", "/api/auth/register", { body: { email: "a@b.id", password: "pendek" } }), env, T0)).status).toBe(400);
+    expect((await handle(req("POST", "/api/auth/register", { body: { email: "a@b.id", password: PW }, csrf: false }), env, T0)).status).toBe(403);
+    expect((await handle(req("POST", "/api/auth/login", { body: { email: "a@b.id", password: PW }, origin: "https://jahat.test" }), env, T0)).status).toBe(403);
+  });
+
+  it("ganti kata sandi: butuh kata sandi lama, sesi lain dikeluarkan", async () => {
+    const env = testEnv();
+    const a = await login(env);
+    const b = await login(env, "budi@contoh.id", T0 + 1);
+    expect((await handle(req("POST", "/api/auth/password", { cookie: a, body: { current: "salah-salah", next: "baru-kuat-456" } }), env, T0 + 2)).status).toBe(401);
+    expect((await handle(req("POST", "/api/auth/password", { cookie: a, body: { current: PW, next: "baru-kuat-456" } }), env, T0 + 3)).status).toBe(200);
+    expect((await handle(req("GET", "/api/auth/me", { cookie: a }), env, T0 + 4)).status).toBe(200);
+    expect((await handle(req("GET", "/api/auth/me", { cookie: b }), env, T0 + 4)).status).toBe(401);
+    expect((await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: PW } }), env, T0 + 5)).status).toBe(401);
+    expect((await handle(req("POST", "/api/auth/login", { body: { email: "budi@contoh.id", password: "baru-kuat-456" } }), env, T0 + 6)).status).toBe(200);
+  });
+
+  it("membatasi pendaftaran per IP per jam", async () => {
+    const env = testEnv();
+    for (let i = 0; i < REGISTER_LIMIT_IP; i++) expect((await handle(req("POST", "/api/auth/register", { body: { email: `u${i}@b.id`, password: PW }, ip: "1.2.3.4" }), env, T0 + i)).status).toBe(200);
+    expect((await handle(req("POST", "/api/auth/register", { body: { email: "lagi@b.id", password: PW }, ip: "1.2.3.4" }), env, T0 + 20)).status).toBe(429);
+    expect((await handle(req("POST", "/api/auth/register", { body: { email: "lagi@b.id", password: PW }, ip: "5.6.7.8" }), env, T0 + 20)).status).toBe(200);
+  });
+
+  it("sesi kedaluwarsa setelah 30 hari", async () => {
+    const env = testEnv();
+    const cookie = await login(env);
+    expect((await handle(req("GET", "/api/auth/me", { cookie }), env, T0 + 31 * 24 * 3600 * 1000)).status).toBe(401);
   });
 });
 
@@ -161,7 +161,7 @@ describe("sinkron perkara", () => {
     const r = await handle(req("DELETE", "/api/account", { cookie }), env, T0);
     expect(r.status).toBe(200);
     expect(env.FILES.store.size).toBe(0);
-    for (const t of ["users", "sessions", "case_snapshots", "login_tokens"]) expect(env.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get()).toEqual({ n: 0 });
+    for (const t of ["users", "sessions", "case_snapshots", "login_attempts"]) expect(env.DB.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get()).toEqual({ n: 0 });
     expect((await handle(req("GET", "/api/auth/me", { cookie }), env, T0)).status).toBe(401);
   });
 });

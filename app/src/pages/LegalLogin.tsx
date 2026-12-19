@@ -17,7 +17,7 @@ export function Login() {
           <span className="badge"><Code2 size={11} /> MIT</span>
         </div>
         <p className="xs dim" style={{ marginTop: 14 }}>
-          Ingin membuka perkara yang sama di perangkat lain? Masuk dengan email di <Link to="/akun">Akun & sinkron</Link> (opsional, tanpa kata sandi).
+          Ingin membuka perkara yang sama di perangkat lain? Masuk dengan email di <Link to="/akun">Akun & sinkron</Link> (opsional).
         </p>
       </div>
     </div>
@@ -47,7 +47,7 @@ export function Privacy() {
       intro="Kerja AI dirancang local-first: sebanyak mungkin diproses di perangkat Anda."
       sections={[
         ["Yang tersimpan di perangkat", "Perkara, dokumen, teks hasil ekstraksi, percakapan, kronologi, draf, dan pengaturan disimpan di IndexedDB/localStorage browser Anda. Tidak ada sinkronisasi otomatis."],
-        ["Akun dan sinkron (opsional)", "Bila Anda masuk dengan email di Akun & sinkron, alamat email dan salinan perkara yang Anda sinkronkan (termasuk teks dokumen, percakapan, dan draf) disimpan di server Kerja AI di Cloudflare. Sinkron hanya berjalan saat Anda menekan Sinkronkan. API key tidak pernah dikirim ke server. Cookie sesi hanya dipakai untuk menjaga Anda tetap masuk, bukan untuk pelacakan. Hapus akun menghapus email dan semua salinan di server."],
+        ["Akun dan sinkron (opsional)", "Bila Anda membuat akun di Akun & sinkron, alamat email, hash kata sandi (bukan kata sandinya), dan salinan perkara yang Anda sinkronkan (termasuk teks dokumen, percakapan, dan draf) disimpan di server Kerja AI di Cloudflare. Sinkron hanya berjalan saat Anda menekan Sinkronkan. API key tidak pernah dikirim ke server. Cookie sesi hanya dipakai untuk menjaga Anda tetap masuk, bukan untuk pelacakan. Hapus akun menghapus email dan semua salinan di server."],
         ["Yang dikirim keluar", "Saat Anda meminta jawaban AI, potongan sumber yang relevan (bukan seluruh dokumen) dikirim ke provider model yang Anda pilih, memakai kunci Anda. Permintaan AI tidak melewati server Kerja AI."],
         ["Tanpa telemetri", "Tidak ada analytics, cookie pelacak, atau laporan penggunaan."],
         ["Kunci API", "Kunci disimpan di localStorage dan hanya dikirim ke base URL provider yang Anda tentukan. Gunakan kunci berbatas anggaran."],

@@ -135,7 +135,7 @@ Rute lama `/su`, `/sm`, `/t`, `/kd` dialihkan ke halaman terdekat (`/r`, `/bs`, 
 | Tanpa akun wajib/telemetri | ✅ | Akun opsional untuk sinkron; tanpa masuk tidak ada panggilan ke server aplikasi; permintaan AI langsung ke provider pilihan pengguna |
 | Kunci API | ⚠️ | Disimpan apa adanya di browser; tidak dienkripsi |
 | Ekspor/impor workspace | ✅ | Pengaturan → Cadangan: satu berkas JSON (state IndexedDB + data modul di localStorage, tanpa API key); opsi enkripsi frasa sandi (PBKDF2 + AES-GCM di browser); impor dengan validasi skema, pratinjau jumlah, pilihan gabung (tidak menimpa) atau ganti semua dengan konfirmasi; estimasi kuota penyimpanan dan peringatan bila > 80% |
-| Akun & sinkron (`/akun`) | ✅ (butuh aktivasi server) | Opsional. Masuk lewat tautan email, sinkron perkara antar perangkat (D1 + R2 lewat Pages Functions), pilih versi saat konflik, hapus akun; tanpa server aplikasi tetap lokal. Lihat `docs/SERVER.md` |
+| Akun & sinkron (`/akun`) | ✅ (butuh aktivasi server) | Opsional. Daftar/masuk dengan email + kata sandi (belum ada reset lewat email), sinkron perkara antar perangkat (D1 + R2 lewat Pages Functions), pilih versi saat konflik, hapus akun; tanpa server aplikasi tetap lokal. Lihat `docs/SERVER.md` |
 | Enkripsi data lokal | ❌ | Belum ada |
 | Reset semua data | ✅ | Menghapus localStorage dan database IndexedDB |
 | Admin perangkat (`/admin`) | ✅ | Jumlah perkara, perkiraan ukuran penyimpanan (hanya localStorage), kesehatan korpus |

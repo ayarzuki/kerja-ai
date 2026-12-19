@@ -1,8 +1,9 @@
 /**
  * API server tahap 1 (Cloudflare Pages Functions + D1 + R2).
  *
- *   POST   /api/auth/request   { email }            kirim tautan masuk
- *   POST   /api/auth/verify    { token }            tukar token dengan sesi (cookie)
+ *   POST   /api/auth/register  { email, password }  daftar dan langsung masuk (cookie)
+ *   POST   /api/auth/login     { email, password }  masuk (cookie)
+ *   POST   /api/auth/password  { current, next }    ganti kata sandi, keluarkan sesi lain
  *   GET    /api/auth/me                             pengguna saat ini
  *   POST   /api/auth/logout
  *   GET    /api/sync/cases                          daftar metadata salinan perkara
@@ -15,17 +16,20 @@
  * milik pengguna yang masuk. Permintaan yang mengubah data wajib membawa header
  * X-Kerja-AI: 1 (memaksa preflight lintas situs) dan Origin yang sama.
  */
-import { sendLoginMail } from "./email";
+import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "./password";
 import type { Env } from "./types";
 import { err, json, normalizeEmail, randomToken, readCookie, sha256hex } from "./util";
 
 export const COOKIE = "ka_session";
-export const TOKEN_TTL_MS = 15 * 60 * 1000;
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 export const MAX_BUNDLE_BYTES = 5 * 1024 * 1024;
 export const MAX_CASES = 200;
-export const LIMIT_PER_EMAIL = 5; // per jam
-export const LIMIT_PER_IP = 20; // per jam
+/** Gagal masuk maksimal 5 kali per email dan 30 kali per IP dalam 15 menit. */
+export const FAIL_LIMIT_EMAIL = 5;
+export const FAIL_LIMIT_IP = 30;
+export const FAIL_WINDOW_MS = 15 * 60 * 1000;
+/** Pendaftaran maksimal 10 per IP per jam. */
+export const REGISTER_LIMIT_IP = 10;
 const HOUR = 60 * 60 * 1000;
 const CASE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -41,7 +45,7 @@ interface User {
   email: string;
 }
 
-export async function handle(req: Request, env: Env, now = Date.now(), fetcher: typeof fetch = fetch): Promise<Response> {
+export async function handle(req: Request, env: Env, now = Date.now()): Promise<Response> {
   const url = new URL(req.url);
   const ctx: Ctx = { req, env, now, url };
   const path = url.pathname.replace(/\/+$/, "");
@@ -54,9 +58,9 @@ export async function handle(req: Request, env: Env, now = Date.now(), fetcher: 
   }
 
   try {
-    if (path === "/api/health" && m === "GET") return json({ ok: true, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM) || env.DEV_LOGIN_ECHO === "1" });
-    if (path === "/api/auth/request" && m === "POST") return await requestLogin(ctx, fetcher);
-    if (path === "/api/auth/verify" && m === "POST") return await verifyLogin(ctx);
+    if (path === "/api/health" && m === "GET") return json({ ok: true });
+    if (path === "/api/auth/register" && m === "POST") return await register(ctx);
+    if (path === "/api/auth/login" && m === "POST") return await login(ctx);
     if (path === "/api/auth/me" && m === "GET") {
       const u = await currentUser(ctx);
       return u ? json({ user: u }) : err(401, "unauthenticated", "Belum masuk.");
@@ -64,7 +68,7 @@ export async function handle(req: Request, env: Env, now = Date.now(), fetcher: 
     if (path === "/api/auth/logout" && m === "POST") return await logout(ctx);
 
     const user = await currentUser(ctx);
-    if (path.startsWith("/api/sync/") || path === "/api/account") {
+    if (path.startsWith("/api/sync/") || path === "/api/account" || path === "/api/auth/password") {
       if (!user) return err(401, "unauthenticated", "Belum masuk.");
     }
     if (user) {
@@ -78,6 +82,7 @@ export async function handle(req: Request, env: Env, now = Date.now(), fetcher: 
         if (m === "DELETE") return await deleteCase(ctx, user, caseId);
       }
       if (path === "/api/account" && m === "DELETE") return await deleteAccount(ctx, user);
+      if (path === "/api/auth/password" && m === "POST") return await changePassword(ctx, user);
     }
     return err(404, "not_found", "Tidak ditemukan.");
   } catch (e) {
@@ -99,61 +104,93 @@ function clientIp(req: Request): string {
   return req.headers.get("cf-connecting-ip") || "";
 }
 
-async function requestLogin(ctx: Ctx, fetcher: typeof fetch): Promise<Response> {
-  const { env, now, req } = ctx;
-  const email = normalizeEmail((await body(req)).email);
-  if (!email) return err(400, "bad_email", "Alamat email tidak valid.");
-  const ip = clientIp(req);
-  const since = now - HOUR;
-  const perEmail = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?").bind(email, since).first<{ n: number }>();
-  if ((perEmail?.n ?? 0) >= LIMIT_PER_EMAIL) return err(429, "rate_limited", "Terlalu banyak permintaan. Coba lagi dalam satu jam.");
-  if (ip) {
-    const perIp = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE ip = ? AND created_at > ?").bind(ip, since).first<{ n: number }>();
-    if ((perIp?.n ?? 0) >= LIMIT_PER_IP) return err(429, "rate_limited", "Terlalu banyak permintaan. Coba lagi dalam satu jam.");
-  }
-  const token = randomToken();
-  const base = (env.APP_URL || ctx.url.origin).replace(/\/+$/, "");
-  // Token di fragmen (#) supaya tidak masuk log server atau header Referer.
-  const link = `${base}/#/masuk?token=${token}`;
-  const hash = await sha256hex(token);
-  await env.DB.prepare("INSERT INTO login_tokens (token_hash, email, ip, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").bind(hash, email, ip, now, now + TOKEN_TTL_MS).run();
-  const sent = await sendLoginMail(env, { to: email, link }, fetcher);
-  if (!sent.ok) {
-    await env.DB.prepare("DELETE FROM login_tokens WHERE token_hash = ?").bind(hash).run();
-    return sent.reason === "not_configured"
-      ? err(503, "email_not_configured", "Login email belum diaktifkan di server ini.")
-      : err(502, "email_failed", "Email gagal dikirim. Coba lagi sebentar lagi.");
-  }
-  return json(sent.devLink ? { ok: true, devLink: sent.devLink } : { ok: true });
+const BAD_LOGIN = "Email atau kata sandi salah.";
+
+async function recentFails(ctx: Ctx, col: "email" | "ip", value: string): Promise<number> {
+  const r = await ctx.env.DB.prepare(`SELECT COUNT(*) AS n FROM login_attempts WHERE ${col} = ? AND ok = 0 AND created_at > ?`).bind(value, ctx.now - FAIL_WINDOW_MS).first<{ n: number }>();
+  return r?.n ?? 0;
+}
+
+async function recordAttempt(ctx: Ctx, email: string, ip: string, ok: boolean) {
+  await ctx.env.DB.prepare("INSERT INTO login_attempts (email, ip, created_at, ok) VALUES (?, ?, ?, ?)").bind(email, ip, ctx.now, ok ? 1 : 0).run();
 }
 
 function sessionCookie(token: string, maxAgeSec: number): string {
   return `${COOKIE}=${token}; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAgeSec}`;
 }
 
-async function verifyLogin(ctx: Ctx): Promise<Response> {
-  const { env, now, req } = ctx;
-  const token = (await body(req)).token;
-  if (typeof token !== "string" || token.length < 20 || token.length > 100) return err(400, "bad_token", "Tautan tidak valid.");
-  const hash = await sha256hex(token);
-  // Tandai terpakai secara atomik: hanya satu permintaan yang bisa menang.
-  const used = await env.DB.prepare("UPDATE login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?").bind(now, hash, now).run();
-  if (used.meta.changes !== 1) return err(400, "bad_token", "Tautan sudah dipakai atau kedaluwarsa. Minta tautan baru.");
-  const row = await env.DB.prepare("SELECT email FROM login_tokens WHERE token_hash = ?").bind(hash).first<{ email: string }>();
-  if (!row) return err(400, "bad_token", "Tautan tidak valid.");
-  let user = await env.DB.prepare("SELECT id, email FROM users WHERE email = ?").bind(row.email).first<User>();
-  if (!user) {
-    user = { id: `u_${randomToken(12)}`, email: row.email };
-    await env.DB.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?) ON CONFLICT (email) DO NOTHING").bind(user.id, user.email, now).run();
-    user = (await env.DB.prepare("SELECT id, email FROM users WHERE email = ?").bind(row.email).first<User>())!;
-  }
+async function startSession(ctx: Ctx, user: User): Promise<Response> {
+  const { env, now } = ctx;
   const session = randomToken();
   await env.DB.batch([
     env.DB.prepare("INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256hex(session), user.id, now, now + SESSION_TTL_MS),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(user.id, now),
-    env.DB.prepare("DELETE FROM login_tokens WHERE expires_at <= ?").bind(now - HOUR),
+    env.DB.prepare("DELETE FROM login_attempts WHERE created_at <= ?").bind(now - 24 * HOUR),
   ]);
-  return json({ user }, 200, { "set-cookie": sessionCookie(session, SESSION_TTL_MS / 1000) });
+  return json({ user: { id: user.id, email: user.email } }, 200, { "set-cookie": sessionCookie(session, SESSION_TTL_MS / 1000) });
+}
+
+async function register(ctx: Ctx): Promise<Response> {
+  const { env, now, req } = ctx;
+  const b = await body(req);
+  const email = normalizeEmail(b.email);
+  if (!email) return err(400, "bad_email", "Alamat email tidak valid.");
+  const problem = passwordProblem(b.password);
+  if (problem) return err(400, "bad_password", problem);
+  const ip = clientIp(req);
+  if (ip) {
+    const perIp = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE ip = ? AND email LIKE 'register:%' AND created_at > ?").bind(ip, now - HOUR).first<{ n: number }>();
+    if ((perIp?.n ?? 0) >= REGISTER_LIMIT_IP) return err(429, "rate_limited", "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi nanti.");
+  }
+  const exists = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
+  if (exists) return err(409, "email_taken", "Email ini sudah terdaftar. Silakan masuk.");
+  const pw = await hashPassword(b.password as string);
+  const user: User = { id: `u_${randomToken(12)}`, email };
+  const res = await env.DB.prepare("INSERT INTO users (id, email, password_hash, password_salt, password_iter, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (email) DO NOTHING")
+    .bind(user.id, email, pw.hash, pw.salt, pw.iter, now)
+    .run();
+  if (res.meta.changes !== 1) return err(409, "email_taken", "Email ini sudah terdaftar. Silakan masuk.");
+  await recordAttempt(ctx, `register:${email}`, ip, true);
+  return startSession(ctx, user);
+}
+
+async function login(ctx: Ctx): Promise<Response> {
+  const { env, req } = ctx;
+  const b = await body(req);
+  const email = normalizeEmail(b.email);
+  const password = typeof b.password === "string" ? b.password : "";
+  if (!email || !password || password.length > 200) return err(400, "bad_login", BAD_LOGIN);
+  const ip = clientIp(req);
+  if ((await recentFails(ctx, "email", email)) >= FAIL_LIMIT_EMAIL || (ip && (await recentFails(ctx, "ip", ip)) >= FAIL_LIMIT_IP)) {
+    return err(429, "rate_limited", "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.");
+  }
+  const row = await env.DB.prepare("SELECT id, email, password_hash, password_salt, password_iter FROM users WHERE email = ?").bind(email).first<{ id: string; email: string; password_hash: string; password_salt: string; password_iter: number }>();
+  const ok = await verifyPassword(password, row ? { hash: row.password_hash, salt: row.password_salt, iter: row.password_iter } : DUMMY_HASH);
+  await recordAttempt(ctx, email, ip, ok && !!row);
+  if (!ok || !row) return err(401, "bad_login", BAD_LOGIN);
+  return startSession(ctx, { id: row.id, email: row.email });
+}
+
+async function changePassword(ctx: Ctx, user: User): Promise<Response> {
+  const { env, req } = ctx;
+  const b = await body(req);
+  const problem = passwordProblem(b.next);
+  if (problem) return err(400, "bad_password", problem);
+  if ((await recentFails(ctx, "email", user.email)) >= FAIL_LIMIT_EMAIL) return err(429, "rate_limited", "Terlalu banyak percobaan. Coba lagi dalam 15 menit.");
+  const row = await env.DB.prepare("SELECT password_hash, password_salt, password_iter FROM users WHERE id = ?").bind(user.id).first<{ password_hash: string; password_salt: string; password_iter: number }>();
+  const ok = !!row && typeof b.current === "string" && (await verifyPassword(b.current, { hash: row.password_hash, salt: row.password_salt, iter: row.password_iter }));
+  if (!ok) {
+    await recordAttempt(ctx, user.email, clientIp(req), false);
+    return err(401, "bad_login", "Kata sandi lama salah.");
+  }
+  const pw = await hashPassword(b.next as string);
+  const current = await sha256hex(readCookie(req, COOKIE) || "");
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET password_hash = ?, password_salt = ?, password_iter = ? WHERE id = ?").bind(pw.hash, pw.salt, pw.iter, user.id),
+    // Sesi di perangkat lain dikeluarkan; sesi ini tetap.
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").bind(user.id, current),
+  ]);
+  return json({ ok: true });
 }
 
 async function currentUser(ctx: Ctx): Promise<User | null> {
@@ -265,7 +302,7 @@ async function deleteAccount(ctx: Ctx, user: User): Promise<Response> {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM case_snapshots WHERE user_id = ?").bind(user.id),
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
-    env.DB.prepare("DELETE FROM login_tokens WHERE email = ?").bind(user.email),
+    env.DB.prepare("DELETE FROM login_attempts WHERE email IN (?, ?)").bind(user.email, `register:${user.email}`),
     env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
   ]);
   return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });

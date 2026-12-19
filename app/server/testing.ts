@@ -73,5 +73,5 @@ export function fakeR2(): R2Like & { store: Map<string, string> } {
 }
 
 export function testEnv(over: Partial<Env> = {}): Env & { DB: ReturnType<typeof fakeD1>; FILES: ReturnType<typeof fakeR2> } {
-  return { DB: fakeD1(), FILES: fakeR2(), APP_URL: "https://kerja-ai.test", DEV_LOGIN_ECHO: "1", ...over } as Env & { DB: ReturnType<typeof fakeD1>; FILES: ReturnType<typeof fakeR2> };
+  return { DB: fakeD1(), FILES: fakeR2(), ...over } as Env & { DB: ReturnType<typeof fakeD1>; FILES: ReturnType<typeof fakeR2> };
 }

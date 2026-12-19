@@ -41,10 +41,11 @@ export function createApi(fetcher: Fetcher = (i, init) => fetch(i, init)) {
   }
   const j = (b: unknown) => JSON.stringify(b);
   return {
-    health: () => call<{ ok: boolean; email: boolean }>("/api/health"),
+    health: () => call<{ ok: boolean }>("/api/health"),
     me: () => call<{ user: User }>("/api/auth/me").then((r) => r.user),
-    requestLogin: (email: string) => call<{ ok: true; devLink?: string }>("/api/auth/request", { method: "POST", body: j({ email }) }),
-    verify: (token: string) => call<{ user: User }>("/api/auth/verify", { method: "POST", body: j({ token }) }).then((r) => r.user),
+    register: (email: string, password: string) => call<{ user: User }>("/api/auth/register", { method: "POST", body: j({ email, password }) }).then((r) => r.user),
+    login: (email: string, password: string) => call<{ user: User }>("/api/auth/login", { method: "POST", body: j({ email, password }) }).then((r) => r.user),
+    changePassword: (current: string, next: string) => call<{ ok: true }>("/api/auth/password", { method: "POST", body: j({ current, next }) }),
     logout: () => call<{ ok: true }>("/api/auth/logout", { method: "POST" }),
     list: () => call<{ cases: RemoteMeta[] }>("/api/sync/cases").then((r) => r.cases),
     get: (id: string) => call<{ meta: RemoteMeta; bundle: unknown }>(`/api/sync/cases/${encodeURIComponent(id)}`),
