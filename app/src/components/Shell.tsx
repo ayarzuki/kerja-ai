@@ -4,6 +4,7 @@ import {
   FileCheck2, Package, BookOpen, PenLine, Calculator, Settings as Cog,
   LayoutDashboard, Plus, ChevronDown, Sun, Moon, Languages, Command,
   Menu, KeyRound, LifeBuoy, Handshake, Landmark, ListChecks, Database,
+  Cloud,
 } from "lucide-react";
 import { Link, navigate, usePath } from "../lib/router";
 import { useApp } from "../lib/store";
@@ -108,6 +109,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button className="btn icon ghost" onClick={app.toggleTheme} aria-label="Tema" title="Tema">
             {app.settings.theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
+          <Link to="/akun" className="btn icon ghost" aria-label="Akun & sinkron" title="Akun & sinkron">
+            <Cloud size={16} />
+          </Link>
           <button className="btn icon ghost" onClick={() => setSettingsOpen(true)} aria-label="Pengaturan" title="Pengaturan">
             <Cog size={16} />
           </button>
@@ -203,6 +207,7 @@ function Palette({ onClose }: { onClose: () => void }) {
     ["Arsitektur", "/arsitektur"],
     ["Cara pakai", "/docs"],
     ["Pengaturan", "/settings"],
+    ["Akun & sinkron", "/akun"],
     ["Admin", "/admin"],
   ] as const;
   const cases = app.cases.filter((c) => c.title.toLowerCase().includes(q.toLowerCase()));

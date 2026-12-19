@@ -292,3 +292,9 @@ test("Cadangan: ekspor lalu impor ke browser bersih menghasilkan data yang sama"
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test("Akun: tanpa server, halaman menjelaskan mode lokal", async ({ page }) => {
+  await page.goto("/#/akun");
+  await expect(page.getByRole("heading", { name: "Akun & sinkron", exact: true })).toBeVisible();
+  await expect(page.getByText("Server Kerja AI belum aktif di alamat ini")).toBeVisible();
+});

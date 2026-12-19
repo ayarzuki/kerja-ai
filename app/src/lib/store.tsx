@@ -3,6 +3,8 @@ import type { Bipartit, Case, Checklist, Mediasi, Pembuktian, PerjanjianBersama,
 import { DEFAULT_SETTINGS } from "./ai";
 import { load, save, uid } from "./db";
 import type { WorkspaceData } from "./backup";
+import { applyCaseBundle, caseLocalKeys, removeCase, type Known } from "./sync";
+import type { SyncOutcome } from "./syncClient";
 
 interface State {
   cases: Case[];
@@ -16,6 +18,8 @@ interface State {
   pembuktian: Pembuktian[];
   checklists: Checklist[];
   perjanjian: PerjanjianBersama[];
+  /** Revisi dan sidik terakhir per perkara yang disinkronkan ke server. */
+  sync: { known: Record<string, Known>; lastSyncAt: number | null };
   activeCaseId: string | null;
   settings: Settings;
   hydrated: boolean;
@@ -33,6 +37,7 @@ const EMPTY: State = {
   pembuktian: [],
   checklists: [],
   perjanjian: [],
+  sync: { known: {}, lastSyncAt: null },
   activeCaseId: null,
   settings: DEFAULT_SETTINGS,
   hydrated: false,
@@ -135,6 +140,8 @@ interface Ctx extends State {
   saveChecklist: (c: Omit<Checklist, "updatedAt">) => void;
   savePerjanjian: (p: Omit<PerjanjianBersama, "updatedAt">) => void;
   replaceWorkspace: (w: WorkspaceData) => void;
+  applySync: (o: SyncOutcome) => void;
+  forgetSync: () => void;
   reset: () => void;
   activeCase: Case | null;
   caseDocs: Doc[];
@@ -279,7 +286,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...s,
           perjanjian: [...s.perjanjian.filter((x) => x.caseId !== p.caseId), { ...p, updatedAt: Date.now() }],
         })),
-      replaceWorkspace: (w) => setState({ ...EMPTY, ...w, settings: { ...DEFAULT_SETTINGS, ...w.settings }, hydrated: true }),
+      replaceWorkspace: (w) => setState((s) => ({ ...EMPTY, ...w, sync: s.sync, settings: { ...DEFAULT_SETTINGS, ...w.settings }, hydrated: true })),
+      applySync: (o) => {
+        // Data modul di localStorage ikut dipasang; baris state dipasang lewat updater
+        // supaya perubahan yang dibuat selama sinkron tidak hilang.
+        try {
+          for (const b of o.pulled) {
+            for (const k of caseLocalKeys(b.case.id, b.rows.docs.map((d) => d.id))) if (!(k in b.local)) localStorage.removeItem(k);
+            for (const [k, v] of Object.entries(b.local)) if (k.startsWith("kerja/")) localStorage.setItem(k, v);
+          }
+        } catch {
+          /* penyimpanan penuh: state tetap dipasang */
+        }
+        setState((s) => {
+          let w = s as unknown as WorkspaceData;
+          for (const b of o.pulled) w = applyCaseBundle(w, b);
+          for (const id of o.removed) w = removeCase(w, id);
+          const next = { ...s, ...w, sync: { known: o.known, lastSyncAt: Date.now() } } as State;
+          if (!next.activeCaseId && next.cases.length) next.activeCaseId = next.cases[0].id;
+          return next;
+        });
+      },
+      forgetSync: () => setState((s) => ({ ...s, sync: { known: {}, lastSyncAt: null } })),
       reset: () => {
         setState(seed());
         toast("Data lokal direset ke perkara demo.");
